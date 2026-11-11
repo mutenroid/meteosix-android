@@ -1,0 +1,16 @@
+.gitignore
+  h_a040dc21f18659 1-22
+LICENSE
+  h_a040dc21f18659 1-232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c3890d054471330af10a1bc01c5a64602e4822e4",
+  "prompts": {},
+  "humans": {
+    "h_a040dc21f18659": {
+      "author": "mutenroid <1957796+mutenroid@users.noreply.github.com>"
+    }
+  }
+}
