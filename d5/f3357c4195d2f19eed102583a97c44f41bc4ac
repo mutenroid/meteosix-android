@@ -1,0 +1,18 @@
+AGENTS.md
+  h_a040dc21f18659 1-52
+PLAN.md
+  h_a040dc21f18659 1-369
+README.md
+  h_a040dc21f18659 1-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d5f3357c4195d2f19eed102583a97c44f41bc4ac",
+  "prompts": {},
+  "humans": {
+    "h_a040dc21f18659": {
+      "author": "mutenroid <1957796+mutenroid@users.noreply.github.com>"
+    }
+  }
+}
