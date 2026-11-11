@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Android
+*.apk
+*.aab
+dist/
+captures/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+
+# Secretos (nunca al repo)
+*.jks
+*.keystore
+keystore.properties
+.env
+api-key*
