@@ -4,9 +4,32 @@ Documento de traspaso. Está pensado para que **otra sesión de OpenCode en otro
 equipo** pueda continuar el trabajo sin contexto previo. Léelo entero antes de
 tocar nada, y luego lee `AGENTS.md`.
 
-- **Estado:** plan aprobado, implementación **no iniciada**.
-- **Última actualización:** 2026-11-11
+- **Estado:** plan revisado (v2) y aprobado. Implementación **no iniciada**.
+- **Última actualización:** 2026-11-24
 - **Repo:** <https://github.com/mutenroid/meteosix-android> (privado)
+- **Extensión de referencia congelada en:** `v1.2.0` (`c8d0fe8`)
+
+---
+
+## 0. Cambios de la revisión v2
+
+La revisión de 2026-11-24 detectó que tanto la extensión como el ecosistema
+Android habían evolucionado desde que se escribió la v1. Resumen de lo
+corregido:
+
+1. La extensión pasó a **v1.2.0**: nueva operación **`getSolarInfo`**, **iconos
+   día/noche** e **horizonte real de 96 h (~4 días)**. El cálculo de `endTime`
+   cambió para evitar el error 215.
+2. El ecosistema Android saltó una generación: **AGP 9.5**, **Gradle 9.9**,
+   **Kotlin 2.4**, **Compose BOM 2026.11.01**, que exige **`compileSdk 37.1`**.
+3. **AGP 9 trae *built-in Kotlin***: ya **no** se aplica el plugin
+   `org.jetbrains.kotlin.android`. Aplicarlo rompe el build.
+4. Verificado que **`minSdk 26` sigue siendo válido**: el nuevo mínimo por
+   defecto de AndroidX es **24**, no 26 o superior.
+5. El coste de red por refresco sube a **3 peticiones por ciudad** (previsión,
+   solar y lugares) en lugar de 1–2. Hay que diseñar la caché con eso en mente.
+6. El token de la cuenta `mutenroid` caducó y hubo que reautenticarlo. Ver
+   sección 13.
 
 ---
 
@@ -32,6 +55,7 @@ usuario.
 | Package id | **`com.mutenroid.meteosix`** |
 | Mínimo | **Android 8** (`minSdk 26`) |
 | Target | **`targetSdk 36`** (obligatorio desde el 31/08/2026 para apps nuevas) |
+| Compile | **`compileSdk 37.1`** (lo exige Compose 2026.11) |
 | Lenguaje / UI | **Kotlin + Jetpack Compose + Material 3** |
 | Compilación | **Todo en Podman rootless**. Cero instalaciones en el host |
 | JDK | **21 dentro del contenedor**. No tocar asdf ni el JDK 25 del host |
@@ -56,29 +80,30 @@ quiere añadir, será una decisión nueva y consciente.
 ## 3. Proyecto de referencia (la especificación)
 
 Repo: <https://github.com/mutenroid/meteosix-weather> (privado, cuenta
-`mutenroid`).
+`mutenroid`). **Congelado en `v1.2.0`.**
 
 Es una extensión de GNOME Shell 49–50 en JavaScript. **Contiene todo lo que hay
 que replicar**: parser, iconos, textos, formato y reglas de negocio.
 
 ```sh
-export GH_TOKEN=$(gh auth token --user mutenroid)
+gh auth login -h github.com -u mutenroid
 git clone https://github.com/mutenroid/meteosix-weather.git ~/dev/meteosix-weather
+cd ~/dev/meteosix-weather && git checkout v1.2.0
 ```
 
 ### Ficheros que importan
 
 | Fichero | Qué aporta |
 |---|---|
-| `lib/meteosix.js` | Cliente HTTP, construcción de URL, `findPlaces()`, `fetchForecast()`, `parseForecast()`. **La fuente de verdad del parser** |
-| `lib/skyicons.js` | Mapa `sky_state` → icono y etiqueta en español |
-| `lib/format.js` | Formato de temperatura, viento, lluvia, horas, días, "hace N min" |
+| `lib/meteosix.js` | Cliente HTTP, URL, `findPlaces()`, `fetchForecast()`, **`fetchSolarInfo()`**, `parseForecast()`, **`parseSolarInfo()`**, `buildForecastEndTime()`. **Fuente de verdad del parser** |
+| `lib/skyicons.js` | Mapa `sky_state` → icono y etiqueta. Incluye **`NIGHT_ICONS`** y `skyIconName(state, isNight)` |
+| `lib/format.js` | Formato de temperatura, viento, lluvia, horas, días, "hace N min", **`isNight()`**, `isTomorrow()` |
 | `lib/locations.js` | Ciudades guardadas, `normalizeMunicipality()`, `formatPlace()` |
-| `lib/mock.js` | Datos simulados del modo demostración |
+| `lib/mock.js` | Datos simulados, incluido **`createMockSolarInfo()`** |
 | `lib/geoclue.js` | Validación de la caja de Galicia (`isInGalicia`) |
-| `tests/fixtures/forecast.json` | **Respuesta real** de la API. Copiarla al proyecto Android como fixture de test |
-| `tests/parser.test.js` | Casos de test ya validados. **Portarlos a JUnit** |
-| `CHANGELOG.md` | Historial de la extensión; útil para paridad de comportamiento |
+| `tests/fixtures/forecast.json` | **Respuesta real** de la API. Copiar al proyecto Android |
+| `tests/parser.test.js` | Casos ya validados, incluidos los de sol/noche. **Portar a JUnit** |
+| `CHANGELOG.md` | Historial; útil para paridad de comportamiento |
 
 Los tests de la extensión se ejecutan con `gjs` y **pasan**, así que sus
 resultados son el criterio de aceptación del port a Kotlin.
@@ -94,10 +119,13 @@ resultados son el criterio de aceptación del port a Kotlin.
   `administracion-web.meteogalicia@xunta.gal`. Va ligada al correo del
   solicitante y es **de uso privado**.
 
-### Operaciones usadas
+### Operaciones usadas (tres)
 
-- `findPlaces` — buscador de localidades.
-- `getNumericForecastInfo` — previsión numérica horaria.
+| Operación | Para qué | Notas |
+|---|---|---|
+| `getNumericForecastInfo` | Previsión horaria | La principal |
+| **`getSolarInfo`** | Amanecer y atardecer por día | **Opcional**: si falla, se usan iconos diurnos |
+| `findPlaces` | Buscador de localidades | Solo en la pantalla de ciudades |
 
 ### Variables solicitadas
 
@@ -110,16 +138,24 @@ resultados son el criterio de aceptación del port a Kotlin.
 features[0].properties.days[].variables[].values[]
 ```
 
+`getSolarInfo` usa una forma distinta: `days[].variables[0].sunrise` y
+`.sunset`, ambos instantes ISO.
+
 ### Detalles que ya han causado problemas (no repetirlos)
 
 - `wind` usa `moduleValue` y `directionValue`, **no** `value`.
-- `timeInstant` trae el desfase sin dos puntos (`+01`); hay que normalizarlo
-  antes de construir la fecha.
+- `timeInstant` trae el desfase sin dos puntos (`+01`); normalizarlo antes de
+  construir la fecha. En la extensión lo hace `normalizeInstant()`.
 - `findPlaces` devuelve `"features": null` (no `[]`) cuando no hay resultados.
   Busca **localidades**, no concellos: `coruna` no encuentra nada, `Lugo` sí.
 - `sky_state` puede traer valores nuevos; si aparece uno, añadirlo al mapa con
-  un fallback.
-- Máximo **7 días** de previsión, 20 puntos por petición.
+  un fallback (`dialog-question-symbolic` / "Sin datos").
+- **`endTime`**: no es `ahora + días`. Se calcula como el **final del último
+  día natural solicitado**, es decir, medianoche del día `hoy + días` menos un
+  segundo. Con `ahora + días` la API devuelve el error **215**.
+- **Horizonte real: 96 h (~4 días).** La API acepta hasta 7 días, pero los
+  modelos WRF solo publican 96 h. Los días sin datos **no se muestran**, no se
+  rellenan con ceros.
 - La cobertura es **solo Galicia**.
 
 ### Códigos de error
@@ -142,22 +178,39 @@ features[0].properties.days[].variables[].values[]
 | Comprobación | Resultado |
 |---|---|
 | Podman rootless operativo | ✅ |
-| `docker.io/library/eclipse-temurin:21-jdk` | ✅ Ejecutada, OpenJDK 21.0.13 |
+| `docker.io/library/eclipse-temurin:21-jdk` | ✅ Ya descargada, OpenJDK 21.0.13 |
 | `dl.google.com` (SDK y Maven de Google) | ✅ HTTP 200 |
 | `/dev/kvm` accesible por el usuario (modo 0666) | ✅ |
 | `/dev/kvm` dentro de un contenedor Podman | ✅ |
 | Imagen pública con SDK de Android lista | ❌ Ninguna de 7 probadas |
 | Imagen pública de emulador válida | ⚠️ Solo `budtmo/docker-android`, y **solo llega a Android 14** |
 | System image API 26 `x86_64` | ✅ Disponible, variante `default` (sin Google APIs) |
+| System image API 28 `x86_64` | ✅ Disponible |
 | System image API 36 `x86_64` | ✅ Disponible |
+| System image API 37 `x86_64` | ❌ **No existe** |
 
 **Conclusión:** hay que construir las imágenes nosotros. No existe atajo.
+
+### Versiones a fijar (verificadas el 2026-11-24)
+
+| Componente | Versión |
+|---|---|
+| AGP | **9.5.2** |
+| Gradle | **9.9.2** (AGP 9.5 exige ≥ 9.6.0) |
+| Kotlin | **2.4.21** (KGP mínimo que trae AGP 9: 2.2.10) |
+| Compose BOM | **2026.11.01** (exige Kotlin ≥ 2.2 y `compileSdk 37.1`) |
+| Glance | **1.2.0** (estable) |
+| `activity-compose` | 1.13.0 |
+| `core-ktx` | 1.19.1 |
+| Build Tools | **37.0.0** |
+| Platform | **`platforms;android-37.1`** |
+| `cmdline-tools` | `latest` |
 
 ### Estructura prevista
 
 ```text
 meteosix-android/
-├── Containerfile           # JDK 21 + cmdline-tools + platform 36 + build-tools
+├── Containerfile           # JDK 21 + cmdline-tools + platform 37.1 + build-tools 37
 ├── emulator/
 │   └── Containerfile       # emulador + system-images api-26 / api-36
 ├── build.sh                # ./build.sh assembleDebug | test | lint | bundleRelease
@@ -185,12 +238,29 @@ cacheado. El emulador añade ~1,5 GB más.
 
 ### Trampas conocidas
 
-- **JDK 25 no sirve** para Gradle 8.x. Por eso el JDK 21 va dentro de la imagen.
+- **JDK 25 no sirve** para Gradle 9.x en esta configuración. Por eso el JDK 21
+  va dentro de la imagen. AGP 9.5 pide **JDK 17 como mínimo**.
+- **AGP 9 usa *built-in Kotlin***: **no aplicar** `org.jetbrains.kotlin.android`
+  ni `kotlin-android`. Si se aplica, el build falla. Para usar un KGP superior al
+  2.2.10 por defecto, declararlo en `buildscript { classpath(...) }`.
 - `cmdline-tools` necesita `yes | sdkmanager --licenses` en el build.
 - El emulador en contenedor necesita `--device /dev/kvm` y `-no-window` si es
   headless.
 - Modo ventana con Wayland desde Podman rootless: **no verificado**. Plan B:
   XWayland. Plan C: capturas + `adb shell input tap`.
+- **`platforms;android-37.1`** existe, pero **no hay system image de API 37**.
+  Para el emulador se usa API 36, que es suficiente para probar la app.
+
+### Riesgo de la combinación (decisión tomada)
+
+`compileSdk 37.1` + AGP 9.5 + Compose 2026.11 es una combinación **muy
+reciente**, y es probable que aparezcan problemas de configuración poco
+documentados.
+
+**Decisión del usuario (2026-11-24): se va con Compose 1.13.** No se baja a
+Compose 1.11 ni a `compileSdk 36`. Si aparece un problema, se resuelve, no se
+esquiva. Cualquier solución temporal debe quedar documentada en
+`docs/compilacion.md` con su motivo y la condición para revertirla.
 
 ---
 
@@ -204,7 +274,7 @@ cacheado. El emulador añade ~1,5 GB más.
 ```text
 com.mutenroid.meteosix/
 ├── data/          # cliente HTTP, DTOs, parser, repositorio, cache
-├── domain/        # modelos: Forecast, DayForecast, HourForecast, SavedLocation
+├── domain/        # modelos: Forecast, DayForecast, HourForecast, SavedLocation, SolarDay
 ├── ui/            # pantallas Compose, tema, viewmodels
 ├── widget/        # Glance
 ├── location/      # LocationManager + validación de la caja de Galicia
@@ -214,12 +284,34 @@ com.mutenroid.meteosix/
 ### Pantallas (paridad con el widget)
 
 1. **Tiempo** — lugar, actual con icono y temperatura, próximas 24 h en tres
-   páginas de 8 con marca `+1d`, hasta 7 días, última actualización.
+   páginas de 8 con marca `+1d`, hasta 4 días reales, última actualización.
 2. **Ciudades** — lista, añadir por búsqueda, borrar. Flechas `< >` en la
    cabecera para alternar.
 3. **Ajustes** — clave API, días de previsión, intervalo (10–240 min), seguir
-   ubicación, modo demostración.
+   ubicación, modo demostración. Aviso de que el horizonte real es ~4 días.
 4. **Primeros pasos** — cómo pedir la clave por correo y dónde pegarla.
+
+### Iconos día/noche
+
+- Se consulta `getSolarInfo` **en paralelo** con la previsión (la extensión lanza
+  ambas y espera la solar después).
+- `isNight(epoch, solar)` devuelve noche si el instante es **anterior al
+  amanecer** o **posterior/igual al atardecer** de ese día.
+- De noche, solo `SUNNY`, `HIGH_CLOUDS` y `PARTLY_CLOUDY` cambian de icono (luna
+  y luna con nubes). El resto mantiene el icono diurno.
+- Si `getSolarInfo` falla, **no es un error**: se mantienen los iconos diurnos y
+  la previsión se muestra igual.
+
+### Caché con 3 peticiones por ciudad
+
+Cada refresco pide, **por ciudad**: previsión + solar (+ lugares solo al buscar).
+Con N ciudades guardadas eso son `2 × N` peticiones por ciclo. Reglas:
+
+- Previsión y solar se piden **en paralelo**; la previsión se pinta en cuanto
+  llega, sin esperar al sol.
+- La caché se **poda**: las ciudades que ya no existen se descartan.
+- Cambiar de ciudad **usa la caché**, no lanza petición nueva.
+- Si la solar falla, se conserva la anterior si la había.
 
 ### Seguridad de la clave
 
@@ -235,26 +327,33 @@ com.mutenroid.meteosix/
 
 ### Fase 0 — Andamiaje y stack
 
-- Crear estructura Gradle, `Containerfile`, `build.sh`, proyecto Compose vacío.
-- Generar **3 propuestas de icono** (ver sección 9) y enseñarlas como PNG.
+- Estructura Gradle para **AGP 9.5 + Gradle 9.9 + Kotlin 2.4**, **sin** plugin
+  de Kotlin (built-in).
+- `compileSdk 37.1`, `targetSdk 36`, `minSdk 26`.
+- `Containerfile`, `build.sh`, proyecto Compose vacío.
+- Generar **3 propuestas de icono** (sección 9) y enseñarlas como PNG.
 - Documentación base: `AGENTS.md`, `README.md`, `CHANGELOG.md`,
   `CONTRIBUTING.md`, `PRIVACY.md`, `docs/`.
 
 **Aceptación:** `./build.sh assembleDebug` produce un APK sin instalar nada en
-el host.
+el host. Si surge un problema con la combinación de versiones, **se resuelve**;
+no se baja de versión (decisión de la sección 5).
 
 ### Fase 1 — Núcleo de datos
 
 - Cliente HTTP (OkHttp o `HttpURLConnection`; decidir y justificar).
-- Puerto del parser a Kotlin.
-- Copiar `tests/fixtures/forecast.json` de la extensión.
-- Portar `tests/parser.test.js` a JUnit.
+- Puerto del parser a Kotlin: `parseForecast`, `buildForecastEndTime`,
+  `normalizeInstant`/`instantToEpoch`.
+- **`fetchSolarInfo` + `parseSolarInfo`**.
+- Copiar `tests/fixtures/forecast.json`.
+- Portar `tests/parser.test.js` a JUnit, **incluidos los casos de sol/noche**.
 
 **Aceptación:** `./build.sh test` verde, con los mismos casos que la extensión.
 
 ### Fase 2 — Pantalla Tiempo
 
 - Pantalla principal con paridad visual y de datos.
+- **Iconos día/noche** con fallback a diurnos.
 - Estados de carga, error y vacío.
 
 **Aceptación:** capturas del emulador mostrando datos reales y el modo demo.
@@ -262,6 +361,7 @@ el host.
 ### Fase 3 — Ciudades
 
 - Ciudades guardadas, búsqueda con `findPlaces`, borrar, alternar con `< >`.
+- Caché con precarga y poda (sección 6).
 
 **Aceptación:** capturas del flujo completo.
 
@@ -271,6 +371,7 @@ el host.
 - `LocationManager` con validación de Galicia.
 - Refresco periódico con WorkManager.
 - Manejo de errores 005/006/215/216/217.
+- Aviso del horizonte real de ~4 días.
 
 **Aceptación:** capturas de cada estado de error.
 
@@ -283,7 +384,8 @@ el host.
 
 ### Fase 6 — Widget de pantalla de inicio
 
-- Glance widget con el tiempo actual y las próximas horas.
+- Glance 1.2.0 con el tiempo actual y las próximas horas.
+- Iconos día/noche también en el widget.
 
 **Aceptación:** captura del widget en la pantalla de inicio del emulador.
 
@@ -308,9 +410,9 @@ el host.
 | `CONTRIBUTING.md` | Ramas, PRs, estilo, commits |
 | `PRIVACY.md` | Ubicación, sin analítica, sin terceros |
 | `docs/arquitectura.md` | Capas, modelos, decisiones |
-| `docs/compilacion.md` | El stack Podman, paso a paso |
+| `docs/compilacion.md` | El stack Podman, paso a paso y versiones fijadas |
 | `docs/emulador.md` | Cómo arrancar el emulador |
-| `docs/api-meteosix.md` | Endpoints, variables, códigos de error |
+| `docs/api-meteosix.md` | Endpoints, variables, `endTime`, códigos de error |
 
 ---
 
@@ -349,7 +451,7 @@ apps desconocidas" y Play Protect puede avisar.
 
 Por si sirve para reproducir el entorno:
 
-- Fedora 44, 16 núcleos, 31 GB RAM, 118 GB libres.
+- Fedora 44, 16 núcleos, 31 GB RAM, 143 GB libres.
 - GNOME Shell 50 en Wayland, `gjs` 1.88.
 - Podman 5.8.9 rootless, SELinux en *Enforcing*.
 - Node 24 (asdf), Java 25 (asdf), ImageMagick, Python 3 con Pillow.
@@ -361,9 +463,27 @@ Por si sirve para reproducir el entorno:
 ## 12. Qué hacer al empezar
 
 1. Lee este `PLAN.md` completo y `AGENTS.md`.
-2. Clona el proyecto de referencia `mutenroid/meteosix-weather` (privado) para
-   tener el parser, los fixtures y los tests originales.
-3. Comprueba que Podman funciona en el equipo nuevo:
+2. Comprueba que la cuenta correcta de GitHub está activa:
+   `gh auth status` debe mostrar `mutenroid` como cuenta activa.
+3. Clona el proyecto de referencia `mutenroid/meteosix-weather` (privado) en
+   **`v1.2.0`** para tener el parser, los fixtures y los tests originales.
+4. Comprueba que Podman funciona en el equipo nuevo:
    `podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version`.
-4. Crea la rama `feature/fase-0-andamiaje` y empieza por la Fase 0.
-5. **No mergees ni etiquetes nada** hasta que el usuario lo pida.
+5. Crea la rama `feature/fase-0-andamiaje` y empieza por la Fase 0.
+6. **No mergees ni etiquetes nada** hasta que el usuario lo pida.
+
+---
+
+## 13. Cuentas y autenticación
+
+- El repo vive en la cuenta **`mutenroid`**, no en `manuelamr`.
+- `gh auth status` debe mostrar `mutenroid` como **cuenta activa**. Si aparece
+  `manuelamr`, cambiarla:
+  ```sh
+  gh auth switch -u mutenroid
+  ```
+- **El token caduca.** El 2026-11-24 estaba inválido y hubo que reautenticar con
+  `gh auth login -h github.com -u mutenroid`. Si los `git fetch` fallan con
+  *"Invalid username or token"*, es esto.
+- Los repos son **privados**: sin sesión válida, la API devuelve 404 aunque
+  existan.
