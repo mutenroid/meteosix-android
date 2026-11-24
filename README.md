@@ -4,16 +4,21 @@ Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
 > **Estado:** en construcción. El plan de trabajo completo está en
-> [`PLAN.md`](PLAN.md).
+> [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo, empieza por
+> [`START-HERE.md`](START-HERE.md).
 
 ## Qué será
 
 - Previsión oficial para cualquier localidad de Galicia.
-- Tiempo actual, próximas 24 horas y hasta 7 días.
+- Tiempo actual, próximas 24 horas y hasta 4 días reales.
 - Ciudades guardadas con cambio rápido entre ellas.
+- Iconos de día y de noche según el amanecer y el atardecer.
 - Widget de pantalla de inicio.
 - Español y gallego.
 - Sin Google Play Services, sin analítica, sin publicidad.
+
+> La API acepta hasta 7 días, pero los modelos de MeteoGalicia publican unas
+> **96 h (~4 días)**. Los días sin datos no se muestran.
 
 ## Requisitos
 
@@ -47,7 +52,7 @@ apuntando a este repositorio.
 
 ## Licencia
 
-GPLv3. Ver [`LICENSE`](LICENSE) (se añade en la Fase 0).
+GPLv3. Ver [`LICENSE`](LICENSE).
 
 ## Créditos
 
