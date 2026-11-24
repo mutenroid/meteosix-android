@@ -250,6 +250,17 @@ cacheado. El emulador añade ~1,5 GB más.
   XWayland. Plan C: capturas + `adb shell input tap`.
 - **`platforms;android-37.1`** existe, pero **no hay system image de API 37**.
   Para el emulador se usa API 36, que es suficiente para probar la app.
+- **`local.properties` no debe existir en el contenedor.** El SDK se localiza por
+  `ANDROID_HOME` / `ANDROID_SDK_ROOT`. Si se copia un `local.properties` del
+  host con `sdk.dir`, apunta a una ruta inexistente y el build falla. Está en
+  `.gitignore`, pero conviene no crearlo nunca.
+- **Caché de Gradle y `--userns`:** con Podman rootless el UID del contenedor
+  puede no coincidir con el del host y dejar ficheros sin permisos. Montar el
+  volumen de caché con `--userns=keep-id` (o usar `--user $(id -u):$(id -g)`).
+  Si aparecen errores de permisos en `.gradle`, es esto.
+- **Primera ejecución sin red:** el contenedor descarga dependencias de Maven en
+  cada build hasta que la caché se llena. Un build en frío tarda bastante más
+  que los siguientes.
 
 ### Riesgo de la combinación (decisión tomada)
 
@@ -449,7 +460,8 @@ apps desconocidas" y Play Protect puede avisar.
 
 ## 11. Contexto del equipo de origen
 
-Por si sirve para reproducir el entorno:
+**La implementación NO se hace aquí.** Este apartado existe solo como
+referencia de un entorno donde el stack se verificó, no como requisito.
 
 - Fedora 44, 16 núcleos, 31 GB RAM, 143 GB libres.
 - GNOME Shell 50 en Wayland, `gjs` 1.88.
@@ -458,32 +470,173 @@ Por si sirve para reproducir el entorno:
 - `sudo` **pide contraseña**: cualquier instalación en el host la hace el
   usuario, no el agente.
 
+El equipo nuevo **no necesita nada de eso** salvo Podman (sección 12bis). En
+particular, `gjs` y GNOME solo hicieron falta para validar la extensión, no para
+la app.
+
 ---
 
 ## 12. Qué hacer al empezar
 
-1. Lee este `PLAN.md` completo y `AGENTS.md`.
-2. Comprueba que la cuenta correcta de GitHub está activa:
-   `gh auth status` debe mostrar `mutenroid` como cuenta activa.
-3. Clona el proyecto de referencia `mutenroid/meteosix-weather` (privado) en
-   **`v1.2.0`** para tener el parser, los fixtures y los tests originales.
-4. Comprueba que Podman funciona en el equipo nuevo:
-   `podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version`.
-5. Crea la rama `feature/fase-0-andamiaje` y empieza por la Fase 0.
-6. **No mergees ni etiquetes nada** hasta que el usuario lo pida.
+**La implementación se hace en un equipo distinto del de origen.** Este plan no
+asume nada instalado en la máquina nueva. Los pasos están en orden; no saltar
+ninguno.
+
+### 12.1. Comprobar la cuenta de GitHub
+
+El repo es **privado** y vive en `mutenroid`. Sin sesión válida, la API devuelve
+404 aunque el repo exista.
+
+```sh
+gh auth status                      # mutenroid debe ser la cuenta ACTIVA
+gh auth switch -u mutenroid         # si aparece manuelamr como activa
+```
+
+Si el token ha caducado (*"Invalid username or token"*):
+
+```sh
+gh auth login -h github.com -u mutenroid
+```
+
+### 12.2. Clonar este repo
+
+```sh
+mkdir -p ~/dev && cd ~/dev
+git clone https://github.com/mutenroid/meteosix-android.git
+cd meteosix-android
+```
+
+### 12.3. Clonar la extensión de referencia en `v1.2.0`
+
+Es la **especificación funcional**. Sin ella no se puede portar el parser.
+
+```sh
+cd ~/dev
+export GH_TOKEN=$(gh auth token --user mutenroid)
+git clone https://github.com/mutenroid/meteosix-weather.git
+cd meteosix-weather && git checkout v1.2.0
+```
+
+Debe contener `lib/meteosix.js`, `lib/skyicons.js`, `lib/format.js`,
+`lib/locations.js`, `lib/mock.js` y `tests/fixtures/forecast.json`.
+
+### 12.4. Comprobar Podman
+
+```sh
+podman --version                                    # ≥ 5.x
+podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version
+```
+
+Debe imprimir **OpenJDK 21**. Si no hay Podman, el usuario lo instala; el agente
+**no** debe instalarlo en el host.
+
+### 12.5. Comprobar requisitos del emulador (solo si se va a usar)
+
+```sh
+ls -l /dev/kvm        # debe existir y ser accesible (no basta con leerlo)
+podman run --rm --device /dev/kvm docker.io/library/eclipse-temurin:21-jdk \
+    sh -c 'ls -l /dev/kvm'
+```
+
+Si `/dev/kvm` no es accesible, el emulador irá por software (muy lento) o no
+arrancará. El usuario debe añadirse al grupo `kvm` y reiniciar sesión. **En el
+equipo de origen no hizo falta** porque el dispositivo está en modo 0666.
+
+### 12.6. Empezar la Fase 0
+
+```sh
+git checkout -b feature/fase-0-andamiaje
+```
+
+Y seguir la sección 7.
+
+### 12.7. Reglas que no cambian
+
+**No mergear ni etiquetar nada** hasta que el usuario lo pida explícitamente.
+Cada fase es una rama y una PR.
+
+---
+
+## 12bis. Qué NO hace falta en el equipo nuevo
+
+Para que nadie pierda tiempo instalando cosas:
+
+- **No** hace falta Android Studio.
+- **No** hace falta el SDK de Android en el host: va dentro de la imagen.
+- **No** hace falta Gradle en el host: lo aporta el wrapper, ejecutado en el
+  contenedor.
+- **No** hace falta JDK en el host. Ni siquiera el 21: va en la imagen.
+- **No** hace falta `gjs` ni GNOME: la extensión solo se lee como referencia,
+  no se ejecuta. Sus tests en JS **no** hay que correrlos (ver 12ter).
+- **No** hace falta `node` para el proyecto Android.
+- **No** hace falta una clave de API de MeteoSix para desarrollar: los tests
+  usan el fixture. Solo hace falta para probar contra la API real, y es opcional.
+
+## 12ter. La clave API y los tests
+
+- `tests/fixtures/forecast.json` es una **respuesta real** ya guardada. Los tests
+  del parser **no necesitan red ni clave**.
+- En la extensión, `tests/parser.test.js` **no** usa clave; `tests/api.test.js`
+  sí, y se salta si falta `METEOSIX_API_KEY`.
+- Para el port a Kotlin: **portar solo `parser.test.js`**. `api.test.js` es una
+  prueba manual contra el servicio real, no un test unitario.
+- La clave real **nunca** se commitea. Ni en tests, ni en fixtures, ni en
+  `build.gradle`.
+
+### Contenido exacto a portar
+
+`tests/parser.test.js` de la extensión tiene **46 comprobaciones**. Como
+referencia de lo que debe quedar cubierto en JUnit:
+
+| Grupo | Qué comprueba |
+|---|---|
+| Lectura del fixture | Concello, valores nulos ignorados, estado del cielo, temperatura, viento (velocidad y dirección), humedad, presión |
+| Agrupación por días | Horas desde el instante actual, dos días agrupados, mínima/máxima/precipitación/estado dominante por día |
+| Tiempo | Desfase horario `+01` normalizado, rango de 7 días, día que termina hoy, límite de 7 días |
+| Marcador `+1d` | La hora de hoy no lo lleva, la de mañana sí |
+| **Sol y noche** | `parseSolarInfo`, hora de salida y puesta, mediodía no es noche, madrugada sí |
+| **Iconos** | Nocturno despejado, nocturno poco nuboso, diurno despejado, etiqueta de lluvia |
+| Formato | Temperatura, viento, precipitación |
+| Errores | Respuesta vacía lanza `MeteoSixError` con código `empty` |
+| Demo | Datos simulados: 3 días, 24 horas, temperaturas, datos solares |
+
+**Criterio de aceptación de la Fase 1:** los 46 casos equivalentes en verde.
 
 ---
 
 ## 13. Cuentas y autenticación
 
+Resumen de lo esencial; el detalle operativo está en 12.1.
+
 - El repo vive en la cuenta **`mutenroid`**, no en `manuelamr`.
-- `gh auth status` debe mostrar `mutenroid` como **cuenta activa**. Si aparece
-  `manuelamr`, cambiarla:
-  ```sh
-  gh auth switch -u mutenroid
-  ```
+- `gh auth status` debe mostrar `mutenroid` como **cuenta activa**. Si no:
+  `gh auth switch -u mutenroid`.
 - **El token caduca.** El 2026-11-24 estaba inválido y hubo que reautenticar con
   `gh auth login -h github.com -u mutenroid`. Si los `git fetch` fallan con
   *"Invalid username or token"*, es esto.
 - Los repos son **privados**: sin sesión válida, la API devuelve 404 aunque
   existan.
+- Identidad de git en los repos de `mutenroid`:
+  ```sh
+  git config user.name mutenroid
+  git config user.email 1957796+mutenroid@users.noreply.github.com
+  ```
+  Si se commitea con otra identidad, GitHub no atribuye los commits a la cuenta.
+
+---
+
+## 14. Glosario de decisiones
+
+Por si otra sesión se pregunta «¿y por qué así?»:
+
+| Decisión | Motivo |
+|---|---|
+| Compose 1.13, sin repliegue | Elección explícita del usuario. Se resuelven los problemas, no se esquivan |
+| `minSdk 26` | Petición del usuario (Android 8). Verificado que AndroidX sigue soportándolo |
+| Sin Play Services | F-Droid y distribución fuera de Play. FusedLocation queda descartado |
+| Cada usuario su clave | El manual de MeteoSix dice que la clave es privada y ligada al correo del solicitante |
+| GPLv3 | La extensión de referencia ya es GPLv3; la app es obra derivada |
+| Podman y no SDK en el host | Petición del usuario: máximo aislamiento, nada instalado en el sistema |
+| GitHub Releases y no Play | El usuario descarta Play por coste y burocracia |
+| Sin Hilt | El proyecto es pequeño; constructores explícitos bastan y evitan KSP |
+| Español y gallego | Idioma de la comunidad y de la propia Xunta |

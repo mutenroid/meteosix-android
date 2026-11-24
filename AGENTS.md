@@ -13,6 +13,26 @@ de implementación ni tocar código hasta entonces.
 
 Empieza por la Fase 0 de `PLAN.md` cuando recibas ese visto bueno.
 
+## Este trabajo se hace en otro equipo
+
+La implementación **no** se hace en la máquina donde se escribió el plan. No
+des por hecho nada instalado. Antes de empezar:
+
+1. `gh auth status` → **`mutenroid`** debe ser la cuenta activa.
+2. Clonar la extensión de referencia **en `v1.2.0`** (es la especificación).
+3. `podman --version` y `podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version`.
+
+Los pasos completos están en la **sección 12** de `PLAN.md`. No los resumas de
+memoria: léelos.
+
+## Qué NO hace falta instalar en el host
+
+Android Studio, SDK de Android, Gradle, JDK, `gjs`, GNOME ni Node. Todo el stack
+va en el contenedor. Ver sección 12bis de `PLAN.md`.
+
+Tampoco hace falta una clave API para desarrollar: los tests usan un fixture
+local.
+
 ## Reglas de trabajo (no negociables)
 
 1. **Cada cambio que pida el usuario es una rama y una PR.** Nunca commit
@@ -23,6 +43,7 @@ Empieza por la Fase 0 de `PLAN.md` cuando recibas ese visto bueno.
    (`feat:`, `fix:`, `docs:`, `build:`, `chore:`…).
 4. Toda decisión nueva se documenta en `PLAN.md` o en `docs/`.
 5. Si algo no se ha podido verificar, **dilo**. No des por hecho que funciona.
+6. Identidad de git: `mutenroid <1957796+mutenroid@users.noreply.github.com>`.
 
 ## Entorno
 
@@ -35,15 +56,21 @@ Empieza por la Fase 0 de `PLAN.md` cuando recibas ese visto bueno.
 
 ## Proyecto de referencia
 
-La extensión de GNOME Shell es la especificación funcional:
+La extensión de GNOME Shell es la especificación funcional, **congelada en
+`v1.2.0`**:
 
 ```sh
 export GH_TOKEN=$(gh auth token --user mutenroid)
 git clone https://github.com/mutenroid/meteosix-weather.git ~/dev/meteosix-weather
+cd ~/dev/meteosix-weather && git checkout v1.2.0
 ```
 
 De ahí salen el parser, los iconos, los textos, `tests/fixtures/forecast.json`
-y los casos de test que hay que portar a Kotlin. Ver sección 3 de `PLAN.md`.
+y los casos de test que hay que portar a Kotlin. Ver secciones 3 y 12ter de
+`PLAN.md`.
+
+**Solo se porta `tests/parser.test.js`** (46 comprobaciones, sin red ni clave).
+`tests/api.test.js` es una prueba manual contra el servicio real y no se porta.
 
 ## Antes de cada PR
 
