@@ -1,0 +1,20 @@
+AGENTS.md
+  h_a040dc21f18659 16-35,46,59-60,65,69-73
+PLAN.md
+  h_a040dc21f18659 253-263,463-464,473-476,481-603,609-610,612-613,619-642
+README.md
+  h_a040dc21f18659 7-8,13,15,20-22,55
+START-HERE.md
+  h_a040dc21f18659 1-55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "de1ccdf58e5d572c13fc83976dd3310470ec11eb",
+  "prompts": {},
+  "humans": {
+    "h_a040dc21f18659": {
+      "author": "mutenroid <1957796+mutenroid@users.noreply.github.com>"
+    }
+  }
+}
