@@ -4,6 +4,14 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.2.1] - 2026-12-08
+
+### Corregido
+
+- R8 eliminaba las clases `ActionCallback` del widget en la build de release;
+  las flechas de ciudad/horas y el refresco del widget no funcionaban. Se
+  añaden reglas de retención.
+
 ## [0.2.0] - 2026-12-08
 
 ### Añadido
