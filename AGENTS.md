@@ -69,8 +69,9 @@ De ahí salen el parser, los iconos, los textos, `tests/fixtures/forecast.json`
 y los casos de test que hay que portar a Kotlin. Ver secciones 3 y 12ter de
 `PLAN.md`.
 
-**Solo se porta `tests/parser.test.js`** (43 comprobaciones, sin red ni clave).
-`tests/api.test.js` es una prueba manual contra el servicio real y no se porta.
+Se portan **`tests/parser.test.js`** (43 comprobaciones) y
+**`tests/locations.test.js`**, sin red ni clave. `tests/api.test.js` es una
+prueba manual contra el servicio real y no se porta.
 
 ## Antes de cada PR
 
