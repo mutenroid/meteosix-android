@@ -1,2 +1,8 @@
-# Reglas de R8. Se completarán en la Fase 7.
+# Reglas de R8.
 # kotlinx.serialization incluye sus propias reglas de consumidor.
+
+# Glance instancia los ActionCallback por reflexión desde el broadcast.
+-keep class * extends androidx.glance.appwidget.action.ActionCallback {
+    <init>();
+}
+
