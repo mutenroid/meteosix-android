@@ -1,0 +1,198 @@
+{
+  "type": "FeatureCollection",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-8.4115, 43.3623]
+      },
+      "properties": {
+        "id": "15030",
+        "name": "A Coruña",
+        "municipality": "A Coruña",
+        "province": "A Coruña",
+        "type": "locality",
+        "days": [
+          {
+            "timePeriod": {
+              "begin": {"timeInstant": "2026-11-08T00:00:00+01"},
+              "end": {"timeInstant": "2026-11-08T23:59:59+01"}
+            },
+            "variables": [
+              {
+                "name": "sky_state",
+                "model": "WRF",
+                "grid": "1km",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": "PARTLY_CLOUDY"},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": "SUNNY"},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": "SUNNY"}
+                ]
+              },
+              {
+                "name": "temperature",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "degC",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 15},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 17},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 18},
+                  {"timeInstant": "2026-11-08T13:00:00+01", "modelRun": null, "value": null}
+                ]
+              },
+              {
+                "name": "wind",
+                "model": "WRF",
+                "grid": "1km",
+                "moduleUnits": "kmh",
+                "directionUnits": "deg",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "moduleValue": 8.5, "directionValue": 210},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "moduleValue": 12.5, "directionValue": 225},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "moduleValue": 10, "directionValue": 240}
+                ]
+              },
+              {
+                "name": "precipitation_amount",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "lm2",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 0},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 0},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 0}
+                ]
+              },
+              {
+                "name": "relative_humidity",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "perc",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 78},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 72},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 68}
+                ]
+              },
+              {
+                "name": "air_pressure_at_sea_level",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "hpa",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 1016},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 1015},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 1015}
+                ]
+              },
+              {
+                "name": "cloud_area_fraction",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "perc",
+                "values": [
+                  {"timeInstant": "2026-11-08T10:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 40},
+                  {"timeInstant": "2026-11-08T11:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 20},
+                  {"timeInstant": "2026-11-08T12:00:00+01", "modelRun": "2026-11-08T00:00:00+01", "value": 15}
+                ]
+              }
+            ]
+          },
+          {
+            "timePeriod": {
+              "begin": {"timeInstant": "2026-11-09T00:00:00+01"},
+              "end": {"timeInstant": "2026-11-09T23:59:59+01"}
+            },
+            "variables": [
+              {
+                "name": "sky_state",
+                "model": "WRF",
+                "grid": "1km",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": "RAIN"},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": "SHOWERS"},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": "CLOUDY"}
+                ]
+              },
+              {
+                "name": "temperature",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "degC",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 12},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 14},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 16}
+                ]
+              },
+              {
+                "name": "wind",
+                "model": "WRF",
+                "grid": "1km",
+                "moduleUnits": "kmh",
+                "directionUnits": "deg",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "moduleValue": 14, "directionValue": 200},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "moduleValue": 16, "directionValue": 210},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "moduleValue": 12, "directionValue": 230}
+                ]
+              },
+              {
+                "name": "precipitation_amount",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "lm2",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 1.2},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 0.8},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 0.2}
+                ]
+              },
+              {
+                "name": "relative_humidity",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "perc",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 90},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 85},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 80}
+                ]
+              },
+              {
+                "name": "air_pressure_at_sea_level",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "hpa",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 1012},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 1011},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 1013}
+                ]
+              },
+              {
+                "name": "cloud_area_fraction",
+                "model": "WRF",
+                "grid": "1km",
+                "units": "perc",
+                "values": [
+                  {"timeInstant": "2026-11-09T10:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 95},
+                  {"timeInstant": "2026-11-09T11:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 85},
+                  {"timeInstant": "2026-11-09T12:00:00+01", "modelRun": "2026-11-09T00:00:00+01", "value": 75}
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
