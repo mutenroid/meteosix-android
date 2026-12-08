@@ -3,9 +3,9 @@
 Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
-> **Estado:** release preparada (firma, R8, APK/AAB y traducciones). El plan
-> completo está en [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo,
-> empieza por [`START-HERE.md`](START-HERE.md).
+> **Estado:** v0.1.0 publicada (firma, R8, APK/AAB, widget y traducciones).
+> El plan completo está en [`PLAN.md`](PLAN.md). Si vienes a continuar el
+> trabajo, empieza por [`START-HERE.md`](START-HERE.md).
 
 ## Qué será
 
@@ -25,7 +25,9 @@ equivalente al widget de GNOME Shell del mismo nombre.
 - **Android 8** o superior.
 - Una **clave API de MeteoSix**, gratuita, solicitándola por correo a
   `administracion-web.meteogalicia@xunta.gal`. Es personal y va ligada a tu
-  correo.
+  correo. La app **no incluye ninguna clave**: cada usuario la pega en
+  **Ajustes → Clave API**, donde se guarda cifrada. La clave nunca se sube al
+  repositorio ni viaja en el APK.
 
 ## Compilar
 
@@ -61,9 +63,9 @@ el móvil; tendrás que permitir "instalar apps desconocidas". Para actualizacio
 automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium)
 apuntando a este repositorio.
 
-> **Nota:** el repositorio es privado. Para que cualquiera pueda descargar el
-> APK o usar Obtainium hay que hacerlo público (GPLv3) o compartir el APK por
-> otro canal. Ver [`docs/distribucion.md`](docs/distribucion.md).
+> El repositorio es público y el código está bajo GPLv3. Las actualizaciones
+> automáticas con Obtainium apuntan a los releases de este repositorio. Ver
+> [`docs/distribucion.md`](docs/distribucion.md).
 
 > La app no está en Google Play. Play Protect puede mostrar un aviso al
 > instalarla; es normal al instalar software fuera de la tienda.

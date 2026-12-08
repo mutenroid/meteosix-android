@@ -21,11 +21,9 @@ con la misma firma.
 
 ## GitHub Releases + Obtainium
 
-El APK se puede adjuntar a un release de GitHub y Obtainium puede seguirlo.
-**Pero el repositorio es privado**: los releases y los assets de un repo
-privado no son accesibles para cualquiera. Para distribuir públicamente hay que
-hacer el repositorio público (la licencia ya es GPLv3) o compartir el APK por
-otro canal.
+El APK se adjunta a un release de GitHub y Obtainium puede seguirlo. El
+repositorio es público y la licencia es GPLv3, así que los releases y el código
+son accesibles para cualquiera.
 
 ## F-Droid
 
@@ -42,5 +40,8 @@ Services, pero F-Droid necesita un repositorio público y metadatos en
 - [ ] Instalar el APK release en un dispositivo/emulador.
 - [ ] Probar modo demo, clave real, ciudades, ajustes y widget.
 - [ ] Actualizar `CHANGELOG.md` y `versionCode`.
-- [ ] Decidir visibilidad del repositorio.
-- [ ] Crear el release y el tag solo con autorización.
+- [x] Repositorio público con licencia GPLv3.
+- [x] Crear el release y el tag `v0.1.0`.
+
+La **clave API de MeteoSix nunca se sube al repositorio**: cada usuario la
+introduce en Ajustes y se guarda cifrada en el dispositivo.

@@ -1,8 +1,8 @@
 # Traspaso — lee esto primero
 
-Trabajo pendiente en este repo. **Las fases 0–7 están implementadas**: release
-firmada, R8, APK/AAB, widget y traducciones. Falta **decidir la visibilidad del
-repositorio** y publicar el release; no hay tag ni release todavía.
+Trabajo pendiente en este repo. **Las fases 0–7 están implementadas** y la
+**v0.1.0 está publicada**: release firmada, R8, APK/AAB, widget y traducciones.
+El repositorio es público (GPLv3) y la clave API se introduce a mano en Ajustes.
 
 ## Orden de lectura
 
@@ -36,8 +36,8 @@ cd ~/dev/meteosix-weather && git checkout v1.2.0
 podman --version
 podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version   # OpenJDK 21
 
-# 5. Publicar (requiere decisión del usuario)
-# El repo es privado; ver docs/distribucion.md antes de crear el release.
+# 5. Publicar una versión nueva
+# El repo es público; ver docs/distribucion.md y actualizar versionCode/tag.
 ```
 
 Detalle completo en la **sección 12** de `PLAN.md`.
