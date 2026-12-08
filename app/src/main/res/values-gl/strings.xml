@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MeteoSix Weather</string>
-    <string name="phase0_placeholder">Estrutura da Fase 0</string>
+    <string name="weather_updated">Actualizado %1$s</string>
+    <string name="weather_refresh">Actualizar</string>
+    <string name="weather_demo">Modo demostración</string>
+    <string name="weather_next_hours">Próximas horas</string>
+    <string name="weather_next_days">Próximos días</string>
+    <string name="weather_humidity">Humidade</string>
+    <string name="weather_pressure">Presión</string>
+    <string name="weather_precipitation">Chuvia</string>
+    <string name="weather_tomorrow">+1d</string>
+    <string name="weather_source">Datos: MeteoGalicia (MeteoSix)</string>
+    <string name="weather_loading">Cargando a previsión…</string>
+    <string name="weather_error">Non se puido cargar a previsión</string>
+    <string name="weather_empty">Non hai datos para esta localización</string>
+    <string name="weather_retry">Reintentar</string>
 </resources>
