@@ -1,5 +1,8 @@
 package com.mutenroid.meteosix.ui
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,19 +19,25 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -39,9 +48,13 @@ import com.mutenroid.meteosix.data.WeatherData
 import com.mutenroid.meteosix.domain.DayForecast
 import com.mutenroid.meteosix.domain.ForecastFormat
 import com.mutenroid.meteosix.domain.ForecastPoint
+import com.mutenroid.meteosix.domain.MADRID
 import com.mutenroid.meteosix.domain.SkyCatalog
 import com.mutenroid.meteosix.domain.SolarDay
 import com.mutenroid.meteosix.location.formatPlace
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun WeatherScreen(
@@ -50,6 +63,7 @@ fun WeatherScreen(
     onOpenSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
@@ -78,27 +92,68 @@ fun WeatherScreen(
                         onAction = viewModel::refresh,
                     )
 
-                    is WeatherUiState.Success -> WeatherContent(
-                        data = current.data,
-                        onRefresh = viewModel::refresh,
-                    )
+                    is WeatherUiState.Success -> Crossfade(
+                        targetState = current.data,
+                        animationSpec = tween(durationMillis = 250),
+                        label = "weather",
+                    ) { data ->
+                        WeatherContent(
+                            data = data,
+                            isRefreshing = refreshing,
+                            onRefresh = viewModel::refresh,
+                            onSelectCity = viewModel::selectCity,
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WeatherContent(
     data: WeatherData,
+    isRefreshing: Boolean,
     onRefresh: () -> Unit,
+    onSelectCity: (Int) -> Unit,
 ) {
-    LazyColumn(
+    val threshold = with(LocalDensity.current) { 72.dp.toPx() }
+    var dragAmount by remember { mutableFloatStateOf(0f) }
+
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
+    ) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(data.cities.size, data.activeIndex) {
+                if (data.cities.size > 1) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragAmount = 0f },
+                        onHorizontalDrag = { _, amount -> dragAmount += amount },
+                        onDragEnd = {
+                            when {
+                                dragAmount <= -threshold -> {
+                                    onSelectCity(nextCityIndex(data))
+                                }
+
+                                dragAmount >= threshold -> {
+                                    onSelectCity(previousCityIndex(data))
+                                }
+                            }
+                            dragAmount = 0f
+                        },
+                        onDragCancel = { dragAmount = 0f },
+                    )
+                }
+            },
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item { WeatherHeader(data, onRefresh) }
+        item { WeatherHeader(data, onRefresh, onSelectCity) }
         item { CurrentWeatherCard(data) }
         item { HourlySection(data) }
         item { DailySection(data) }
@@ -110,60 +165,102 @@ private fun WeatherContent(
             )
         }
     }
+    }
 }
 
 @Composable
-private fun WeatherHeader(data: WeatherData, onRefresh: () -> Unit) {
-    val name = formatPlace(
-        data.forecast.place.name,
-        data.forecast.place.municipality,
-    ).ifBlank { stringResource(R.string.app_name) }
-    val updated = updatedLabel(data.updatedAt)
+private fun WeatherHeader(
+    data: WeatherData,
+    onRefresh: () -> Unit,
+    onSelectCity: (Int) -> Unit,
+) {
+    val name = data.activeName?.takeIf { it.isNotBlank() }
+        ?: formatPlace(
+            data.forecast.place.name,
+            data.forecast.place.municipality,
+        ).ifBlank { stringResource(R.string.app_name) }
+    val canSwitch = data.cities.size > 1
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            Text(
-                text = stringResource(
-                    R.string.weather_updated,
-                    updated,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (data.demo) {
-                Text(
-                    text = stringResource(R.string.weather_demo),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-            if (data.fromCache) {
-                Text(
-                    text = stringResource(R.string.weather_offline),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+        if (canSwitch) {
+            TextButton(
+                onClick = { onSelectCity(previousCityIndex(data)) },
+            ) {
+                Text("‹")
             }
         }
+        Text(
+            text = name,
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.weight(1f),
+        )
+        if (canSwitch) {
+            TextButton(
+                onClick = { onSelectCity(nextCityIndex(data)) },
+            ) {
+                Text("›")
+            }
+        }
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = stringResource(
+                R.string.weather_updated,
+                updatedLabel(data.updatedAt),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
         TextButton(onClick = onRefresh) {
             Text(stringResource(R.string.weather_refresh))
         }
     }
+
+    if (data.demo) {
+        Text(
+            text = stringResource(R.string.weather_demo),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.tertiary,
+        )
+    }
+    if (data.fromCache) {
+        Text(
+            text = stringResource(R.string.weather_offline),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+    data.notice?.let {
+        Text(
+            text = it,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+private fun previousCityIndex(data: WeatherData): Int {
+    val size = data.cities.size
+    if (size == 0) return -1
+    val current = data.activeIndex
+    return if (current !in 0 until size) size - 1 else (current - 1 + size) % size
+}
+
+private fun nextCityIndex(data: WeatherData): Int {
+    val size = data.cities.size
+    if (size == 0) return -1
+    val current = data.activeIndex
+    return if (current !in 0 until size) 0 else (current + 1) % size
 }
 
 @Composable
 private fun updatedLabel(epochMillis: Long): String {
-    val minutes = ((System.currentTimeMillis() - epochMillis).coerceAtLeast(0L) / 60_000L).toInt()
-    return when {
-        minutes < 1 -> stringResource(R.string.updated_now)
-        minutes < 60 -> stringResource(R.string.updated_minutes, minutes)
-        minutes < 1_440 -> stringResource(R.string.updated_hours, minutes / 60)
-        else -> stringResource(R.string.updated_more_than_day)
-    }
+    val dateTime = Instant.ofEpochMilli(epochMillis).atZone(MADRID)
+    val today = ZonedDateTime.now(MADRID).toLocalDate()
+    val pattern = if (dateTime.toLocalDate() == today) "HH:mm" else "dd/MM HH:mm"
+    return dateTime.format(DateTimeFormatter.ofPattern(pattern))
 }
 
 @Composable

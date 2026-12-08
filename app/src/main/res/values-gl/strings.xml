@@ -4,7 +4,7 @@
 
     <string name="weather_cities">Cidades</string>
     <string name="weather_settings">Axustes</string>
-    <string name="weather_updated">Actualizado %1$s</string>
+    <string name="weather_updated">Actualizado ás %1$s</string>
     <string name="weather_refresh">Actualizar</string>
     <string name="weather_demo">Modo demostración</string>
     <string name="weather_offline">Sen conexión: datos gardados</string>
@@ -90,8 +90,11 @@
     <string name="sky_storm_then_cloudy">Treboada e despois nuboso</string>
     <string name="sky_rain_hail">Choiva con sarabia</string>
     <string name="sky_unknown">Sen datos</string>
-    <string name="updated_now">Agora mesmo</string>
-    <string name="updated_minutes">Hai %1$d min</string>
-    <string name="updated_hours">Hai %1$d h</string>
-    <string name="updated_more_than_day">Hai máis dun día</string>
+    <string name="settings_show_key">Ver</string>
+    <string name="settings_hide_key">Ocultar</string>
+    <string name="settings_key_valid">Clave válida. Datos reais activados.</string>
+    <string name="settings_key_invalid">A clave non é válida.</string>
+    <string name="settings_key_outside">A clave é válida, pero a localización está fóra de Galicia.</string>
+    <string name="settings_key_check_failed">Non se puido comprobar a clave. Revisa a conexión.</string>
+    <string name="settings_key_deleted">Clave borrada. Modo demostración activado.</string>
 </resources>

@@ -14,6 +14,8 @@ demostración**, tomadas durante la Fase 3/4.
 | `galego.png` | Interfaz en gallego |
 | `release.png` | APK release firmado, en modo demostración |
 | `error-ajustes.png` | Error de clave con acceso a Ajustes y Ciudades |
+| `ajustes-clave.png` | Clave visible y validación |
+| `clave-invalida.png` | Resultado de una clave no válida |
 
 Para regenerarlas:
 

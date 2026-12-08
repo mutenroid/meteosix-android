@@ -4,6 +4,24 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.2.0] - 2026-12-08
+
+### Añadido
+
+- Mostrar u ocultar la clave API mientras se escribe.
+- Validación de la clave contra la API antes de guardarla.
+- Modo demostración automático si la clave deja de ser válida.
+- Cambio de ciudad con gesto horizontal y flechas suaves, con transición.
+- Nombre de la ciudad activa siempre visible.
+- Hora real de la última actualización.
+- Widget 4×2 con flechas de ciudad y de horas, refresco y apertura de la app.
+- Actualización de la previsión al tirar hacia abajo.
+
+### Corregido
+
+- La pantalla de error ya no bloquea el acceso a Ajustes y Ciudades.
+- La clave API se recorta antes de guardarla y enviarla.
+
 ## [0.1.1] - 2026-12-08
 
 ### Corregido

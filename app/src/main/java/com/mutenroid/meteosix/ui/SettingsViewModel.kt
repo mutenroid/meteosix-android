@@ -2,6 +2,8 @@ package com.mutenroid.meteosix.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mutenroid.meteosix.R
+import com.mutenroid.meteosix.data.MeteoSixException
 import com.mutenroid.meteosix.di.AppContainer
 import com.mutenroid.meteosix.settings.AppSettings
 import com.mutenroid.meteosix.work.RefreshScheduler
@@ -21,16 +23,57 @@ class SettingsViewModel(
         null,
     )
 
-    private val _notice = MutableStateFlow<String?>(null)
-    val notice: StateFlow<String?> = _notice.asStateFlow()
+    private val _notice = MutableStateFlow<Notice?>(null)
+    val notice: StateFlow<Notice?> = _notice.asStateFlow()
+
+    private val _validating = MutableStateFlow(false)
+    val validating: StateFlow<Boolean> = _validating.asStateFlow()
 
     fun saveApiKey(value: String) {
+        val trimmed = value.trim()
+        if (trimmed.isBlank()) return
+
         viewModelScope.launch {
+            _validating.value = true
+            _notice.value = null
             try {
-                container.settings.setApiKey(value)
-                _notice.value = "Clave guardada."
+                container.client.fetchForecast(
+                    apiKey = trimmed,
+                    latitude = 43.3623,
+                    longitude = -8.4115,
+                    days = 1,
+                )
+                container.settings.setApiKey(trimmed)
+                container.settings.setDemoMode(false)
+                _notice.value = Notice(
+                    container.context.getString(R.string.settings_key_valid),
+                    isError = false,
+                )
+            } catch (error: MeteoSixException) {
+                _notice.value = when (error.code) {
+                    "005", "006" -> Notice(
+                        container.context.getString(R.string.settings_key_invalid),
+                        isError = true,
+                    )
+
+                    "217" -> Notice(
+                        container.context.getString(R.string.settings_key_outside),
+                        isError = true,
+                    )
+
+                    else -> Notice(
+                        error.message
+                            ?: container.context.getString(R.string.settings_key_check_failed),
+                        isError = true,
+                    )
+                }
             } catch (_: Exception) {
-                _notice.value = "No se pudo guardar la clave."
+                _notice.value = Notice(
+                    container.context.getString(R.string.settings_key_check_failed),
+                    isError = true,
+                )
+            } finally {
+                _validating.value = false
             }
         }
     }
@@ -38,7 +81,10 @@ class SettingsViewModel(
     fun clearApiKey() {
         viewModelScope.launch {
             container.settings.setApiKey(null)
-            _notice.value = "Clave borrada."
+            container.settings.setDemoMode(true)
+            _notice.value = Notice(
+                container.context.getString(R.string.settings_key_deleted),
+            )
         }
     }
 
