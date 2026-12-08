@@ -18,7 +18,8 @@ usa versionado semántico.
 ### Corregido
 
 - Se elimina la etiqueta "Datos guardados".
-- Botones del widget con áreas táctiles más grandes y sin aumentar la altura.
+- Botones del widget con áreas táctiles más grandes y fondo sutil, sin
+  aumentar la altura.
 
 ## [0.3.1] - 2026-12-08
 

@@ -14,6 +14,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.action.actionRunCallback
+import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -453,6 +454,8 @@ private fun WidgetArrow(
     Box(
         modifier = GlanceModifier
             .size(size)
+            .background(ColorProvider(ARROW_BACKGROUND))
+            .cornerRadius(8.dp)
             .clickable(action()),
         contentAlignment = Alignment.Center,
     ) {
@@ -469,3 +472,4 @@ private fun WidgetArrow(
 private val BACKGROUND = Color(0xFF0B4F6C)
 private val FOREGROUND = Color(0xFFF8FAFC)
 private val FOREGROUND_SECONDARY = Color(0xFFB9D9E6)
+private val ARROW_BACKGROUND = Color(0x33FFFFFF)
