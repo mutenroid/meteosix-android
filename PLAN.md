@@ -762,7 +762,7 @@ equipo de origen no hizo falta** porque el dispositivo está en modo 0666.
 
 ### 12.6. Publicar
 
-Las fases 0–7 ya están implementadas y la **v0.1.0 está publicada** en GitHub
+Las fases 0–7 ya están implementadas y la **v0.1.1 está publicada** en GitHub
 Releases. El repositorio es público (GPLv3). La clave API se introduce a mano
 en Ajustes y nunca se sube al repositorio.
 
