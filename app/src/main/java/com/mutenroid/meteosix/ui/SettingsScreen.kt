@@ -40,6 +40,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mutenroid.meteosix.R
+import com.mutenroid.meteosix.widget.requestPinWeatherWidget
 import kotlin.math.roundToInt
 
 @Composable
@@ -245,6 +246,14 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
+                }
+            }
+
+            item {
+                TextButton(
+                    onClick = { requestPinWeatherWidget(context) },
+                ) {
+                    Text(stringResource(R.string.widget_add))
                 }
             }
 

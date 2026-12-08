@@ -1,11 +1,13 @@
 package com.mutenroid.meteosix.ui
 
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mutenroid.meteosix.data.MeteoSixException
 import com.mutenroid.meteosix.data.WeatherData
 import com.mutenroid.meteosix.di.AppContainer
 import com.mutenroid.meteosix.location.DEFAULT_LOCATION
+import com.mutenroid.meteosix.widget.WeatherWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,6 +56,7 @@ class WeatherViewModel(
                 _state.value = if (data.forecast.points.isEmpty()) {
                     WeatherUiState.Empty
                 } else {
+                    runCatching { WeatherWidget().updateAll(container.context) }
                     WeatherUiState.Success(data)
                 }
             } catch (error: MeteoSixException) {

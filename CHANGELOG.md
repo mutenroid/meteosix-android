@@ -15,6 +15,8 @@ usa versionado semántico.
   de previsión y intervalo de refresco.
 - Ubicación aproximada, caché persistente y refresco periódico con WorkManager.
 - Emulador Android 36 en Podman con capturas y comandos de interacción.
+- Widget 3×2 con el tiempo actual y las próximas horas, con botón para
+  añadirlo desde Ajustes.
 
 ## [0.1.0] - 2026-12-08
 

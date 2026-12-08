@@ -10,6 +10,7 @@ demostración**, tomadas durante la Fase 3/4.
 | `dias.png` | Lista de días y fuente de datos |
 | `ciudades.png` | Ciudades en modo demostración |
 | `ajustes.png` | Ajustes, clave API y sliders |
+| `widget.png` | Widget 3×2 en la pantalla de inicio |
 
 Para regenerarlas:
 

@@ -1,11 +1,13 @@
 package com.mutenroid.meteosix.work
 
 import android.content.Context
+import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.mutenroid.meteosix.MeteoSixApplication
 import com.mutenroid.meteosix.location.DEFAULT_LOCATION
 import com.mutenroid.meteosix.location.SavedLocation
+import com.mutenroid.meteosix.widget.WeatherWidget
 import kotlinx.coroutines.flow.first
 
 class RefreshWorker(
@@ -52,6 +54,7 @@ class RefreshWorker(
                     demo = false,
                 )
             }
+            WeatherWidget().updateAll(applicationContext)
             Result.success()
         } catch (_: Exception) {
             Result.retry()
