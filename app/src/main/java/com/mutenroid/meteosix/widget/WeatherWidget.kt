@@ -3,6 +3,7 @@ package com.mutenroid.meteosix.widget
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
@@ -10,7 +11,6 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.action.actionRunCallback
@@ -20,6 +20,7 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -33,7 +34,6 @@ import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.mutenroid.meteosix.MainActivity
 import com.mutenroid.meteosix.MeteoSixApplication
 import com.mutenroid.meteosix.R
 import com.mutenroid.meteosix.data.MeteoSixParser
@@ -66,6 +66,7 @@ class WeatherWidget : GlanceAppWidget() {
             rain = context.getString(R.string.weather_precipitation),
             humidity = context.getString(R.string.weather_humidity),
             pressure = context.getString(R.string.weather_pressure),
+            tomorrow = context.getString(R.string.weather_tomorrow),
         )
         val defaultIndex = bundle?.defaultIndex ?: 0
         val preferences = getAppWidgetState(
@@ -192,6 +193,7 @@ private data class WidgetLabels(
     val rain: String,
     val humidity: String,
     val pressure: String,
+    val tomorrow: String,
 )
 
 private data class WidgetData(
@@ -213,6 +215,7 @@ private data class WidgetHour(
     val time: String,
     val temperature: String,
     val iconRes: Int,
+    val tomorrow: Boolean,
 )
 
 private fun Forecast.toWidgetData(
@@ -231,6 +234,7 @@ private fun Forecast.toWidgetData(
             time = ForecastFormat.hour(point.epochSeconds),
             temperature = ForecastFormat.temperature(point.temperature),
             iconRes = weatherIcon(SkyCatalog.iconName(point.sky, night)),
+            tomorrow = ForecastFormat.isTomorrow(point.epochSeconds),
         )
     }
 
@@ -265,7 +269,7 @@ private fun WeatherWidgetContent(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(ColorProvider(BACKGROUND))
-            .clickable(actionStartActivity<MainActivity>())
+            .clickable(actionRunCallback<OpenAppAction>())
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -319,15 +323,24 @@ private fun WeatherWidgetContent(
             }
 
             if (data.cityCount > 1) {
-                WidgetArrow("‹") {
+                WidgetArrow("‹", size = 28.dp) {
                     actionRunCallback<PreviousCityAction>()
                 }
-                WidgetArrow("›") {
+                WidgetArrow("›", size = 28.dp) {
                     actionRunCallback<NextCityAction>()
                 }
             }
-            WidgetArrow("↻") {
-                actionRunCallback<RefreshWidgetAction>()
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                WidgetArrow("↻", size = 28.dp) {
+                    actionRunCallback<RefreshWidgetAction>()
+                }
+                Text(
+                    text = data.updated,
+                    style = TextStyle(
+                        color = ColorProvider(FOREGROUND_SECONDARY),
+                        fontSize = 8.sp,
+                    ),
+                )
             }
         }
 
@@ -358,7 +371,7 @@ private fun WeatherWidgetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (hourPages > 1) {
-                WidgetArrow("‹") {
+                WidgetArrow("‹", size = 24.dp) {
                     actionRunCallback<PreviousHourPageAction>()
                 }
             }
@@ -387,24 +400,24 @@ private fun WeatherWidgetContent(
                                 fontSize = 12.sp,
                             ),
                         )
+                        if (hour.tomorrow) {
+                            Text(
+                                text = labels.tomorrow,
+                                style = TextStyle(
+                                    color = ColorProvider(FOREGROUND_SECONDARY),
+                                    fontSize = 7.sp,
+                                ),
+                            )
+                        }
                     }
                 }
             }
             if (hourPages > 1) {
-                WidgetArrow("›") {
+                WidgetArrow("›", size = 24.dp) {
                     actionRunCallback<NextHourPageAction>()
                 }
             }
         }
-
-        Spacer(modifier = GlanceModifier.height(4.dp))
-        Text(
-            text = "Actualizado ${data.updated}",
-            style = TextStyle(
-                color = ColorProvider(FOREGROUND_SECONDARY),
-                fontSize = 9.sp,
-            ),
-        )
     }
 }
 
@@ -432,17 +445,25 @@ private fun WidgetDetail(value: String, label: String, modifier: GlanceModifier)
 }
 
 @Composable
-private fun WidgetArrow(text: String, action: () -> androidx.glance.action.Action) {
-    Text(
-        text = text,
+private fun WidgetArrow(
+    text: String,
+    size: Dp = 24.dp,
+    action: () -> androidx.glance.action.Action,
+) {
+    Box(
         modifier = GlanceModifier
-            .clickable(action())
-            .padding(2.dp),
-        style = TextStyle(
-            color = ColorProvider(FOREGROUND_SECONDARY),
-            fontSize = 15.sp,
-        ),
-    )
+            .size(size)
+            .clickable(action()),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(
+                color = ColorProvider(FOREGROUND_SECONDARY),
+                fontSize = 18.sp,
+            ),
+        )
+    }
 }
 
 private val BACKGROUND = Color(0xFF0B4F6C)

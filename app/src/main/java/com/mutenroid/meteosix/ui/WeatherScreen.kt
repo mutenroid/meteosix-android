@@ -22,6 +22,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -66,6 +67,7 @@ fun WeatherScreen(
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -106,6 +108,10 @@ fun WeatherScreen(
                     }
                 }
             }
+        }
+        if (state is WeatherUiState.Loading || refreshing) {
+            BlockingLoadingOverlay()
+        }
         }
     }
 }
@@ -211,8 +217,12 @@ private fun WeatherHeader(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onRefresh) {
-            Text(stringResource(R.string.weather_refresh))
+        IconButton(onClick = onRefresh) {
+            Icon(
+                painter = painterResource(R.drawable.ic_refresh),
+                contentDescription = stringResource(R.string.weather_refresh),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 
@@ -221,13 +231,6 @@ private fun WeatherHeader(
             text = stringResource(R.string.weather_demo),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.tertiary,
-        )
-    }
-    if (data.fromCache) {
-        Text(
-            text = stringResource(R.string.weather_offline),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.error,
         )
     }
     data.notice?.let {
