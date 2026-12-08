@@ -11,7 +11,6 @@ import kotlin.math.roundToInt
 object ForecastFormat {
     private val cardinals = arrayOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
     private val hourFormatter = DateTimeFormatter.ofPattern("HH:mm")
-    private val spanish = Locale.forLanguageTag("es-ES")
 
     fun temperature(value: Double?): String {
         if (value == null || !value.isFinite()) return "—"
@@ -64,25 +63,39 @@ object ForecastFormat {
         return epochSeconds < day.sunrise || epochSeconds >= day.sunset
     }
 
-    fun dayLabel(epochSeconds: Long, now: ZonedDateTime = nowInMadrid()): String {
+    fun dayLabel(
+        epochSeconds: Long,
+        now: ZonedDateTime = nowInMadrid(),
+        todayLabel: String = "Hoy",
+        tomorrowLabel: String = "Mañana",
+        locale: Locale = Locale.getDefault(),
+    ): String {
         val date = Instant.ofEpochSecond(epochSeconds).atZone(MADRID).toLocalDate()
         val today = now.withZoneSameInstant(MADRID).toLocalDate()
 
-        if (date == today) return "Hoy"
-        if (date == today.plusDays(1)) return "Mañana"
+        if (date == today) return todayLabel
+        if (date == today.plusDays(1)) return tomorrowLabel
 
-        val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, spanish)
-        return weekday.replaceFirstChar { it.titlecase(spanish) }
+        val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+        return weekday.replaceFirstChar { it.titlecase(locale) }
     }
 
-    fun updated(epochMillis: Long?, nowMillis: Long = System.currentTimeMillis()): String {
-        if (epochMillis == null) return "Sin actualizar"
+    fun updated(
+        epochMillis: Long?,
+        nowMillis: Long = System.currentTimeMillis(),
+        nowLabel: String = "Ahora mismo",
+        minutesLabel: (Int) -> String = { "Hace $it min" },
+        hoursLabel: (Int) -> String = { "Hace $it h" },
+        moreThanDayLabel: String = "Hace más de un día",
+        neverLabel: String = "Sin actualizar",
+    ): String {
+        if (epochMillis == null) return neverLabel
 
         val minutes = floor((nowMillis - epochMillis).toDouble() / 60_000.0).toInt()
-        if (minutes < 1) return "Ahora mismo"
-        if (minutes < 60) return "Hace $minutes min"
-        if (minutes < 1_440) return "Hace ${minutes / 60} h"
+        if (minutes < 1) return nowLabel
+        if (minutes < 60) return minutesLabel(minutes)
+        if (minutes < 1_440) return hoursLabel(minutes / 60)
 
-        return "Hace más de un día"
+        return moreThanDayLabel
     }
 }

@@ -6,9 +6,10 @@ las fases de trabajo.
 
 ## Estado
 
-Plan revisado (v3) y aprobado. **Fases 0–6 completadas** (andamiaje, datos,
-pantalla, ciudades, ajustes, emulador y widget); la Fase 7 (release y
-distribución) es el siguiente paso.
+Plan revisado (v3) y aprobado. **Fases 0–7 implementadas**: release firmada con
+R8, APK/AAB, traducción al gallego y widget. Pendiente **decidir la visibilidad
+del repositorio** (privado ahora) y publicar el release; no se ha creado ningún
+tag ni release.
 
 El usuario ya dio el visto bueno para empezar. Cada fase sigue siendo una rama
 y una PR; no se mergea ni se etiqueta sin petición explícita.

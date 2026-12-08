@@ -26,11 +26,21 @@ if [[ -t 0 && -t 1 ]]; then
     TTY_ARGS=(-it)
 fi
 
+KEYSTORE_ARGS=()
+if [[ -d "$HOME/keystores/meteosix" ]]; then
+    KEYSTORE_ARGS=(
+        -v "$HOME/keystores/meteosix":/keystores:ro,Z
+        -e METEOSIX_KEYSTORE_PROPERTIES=/keystores/keystore.properties
+        -e METEOSIX_KEYSTORE_FILE=/keystores/release.jks
+    )
+fi
+
 podman run --rm "${TTY_ARGS[@]}" \
     --userns=keep-id \
     -e HOME=/gradle \
     -e GRADLE_USER_HOME=/gradle/.gradle \
     -e ANDROID_USER_HOME=/gradle/.android \
+    "${KEYSTORE_ARGS[@]}" \
     -v "$ROOT_DIR":/workspace:Z \
     -v "$GRADLE_VOLUME":/gradle \
     -w /workspace \
@@ -42,6 +52,13 @@ if [[ " $* " == *" assembleDebug "* ]]; then
     cp "$ROOT_DIR/app/build/outputs/apk/debug/app-debug.apk" \
         "$ROOT_DIR/dist/meteosix-debug.apk"
     echo "APK: dist/meteosix-debug.apk"
+fi
+
+if [[ " $* " == *" assembleRelease "* ]]; then
+    mkdir -p "$ROOT_DIR/dist"
+    cp "$ROOT_DIR/app/build/outputs/apk/release/app-release.apk" \
+        "$ROOT_DIR/dist/meteosix-release.apk"
+    echo "APK release: dist/meteosix-release.apk"
 fi
 
 if [[ " $* " == *" bundleRelease "* ]]; then

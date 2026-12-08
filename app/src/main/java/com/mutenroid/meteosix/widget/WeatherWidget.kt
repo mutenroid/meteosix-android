@@ -36,6 +36,7 @@ import com.mutenroid.meteosix.domain.SolarDay
 import com.mutenroid.meteosix.location.DEFAULT_LOCATION
 import com.mutenroid.meteosix.location.formatPlace
 import com.mutenroid.meteosix.location.locationKey
+import com.mutenroid.meteosix.ui.skyLabelRes
 import com.mutenroid.meteosix.ui.weatherIcon
 import kotlinx.coroutines.flow.first
 
@@ -56,12 +57,14 @@ class WeatherWidget : GlanceAppWidget() {
         val settings = container.settings.settings.first()
         val demo = settings.demoMode || settings.apiKey.isNullOrBlank()
 
+        val skyLabel: (String?) -> String = { context.getString(skyLabelRes(it)) }
+
         if (demo) {
             val forecast = MeteoSixParser.parseForecast(
                 MockData.forecast(),
                 settings.forecastDays,
             )
-            return forecast.toWidgetData(MockData.solar(), demo = true)
+            return forecast.toWidgetData(MockData.solar(), demo = true, skyLabel)
         }
 
         val city = settings.cities.getOrNull(settings.activeIndex) ?: DEFAULT_LOCATION
@@ -75,7 +78,7 @@ class WeatherWidget : GlanceAppWidget() {
             runCatching { MeteoSixParser.parseSolarInfo(it) }.getOrNull()
         }.orEmpty()
 
-        return forecast.toWidgetData(solar, demo = false)
+        return forecast.toWidgetData(solar, demo = false, skyLabel)
     }
 }
 
@@ -97,6 +100,7 @@ private data class WidgetHour(
 private fun Forecast.toWidgetData(
     solar: Map<String, SolarDay>,
     demo: Boolean,
+    skyLabel: (String?) -> String,
 ): WidgetData {
     val current = current
     val isNight = ForecastFormat.isNight(current.epochSeconds, solar)
@@ -104,7 +108,7 @@ private fun Forecast.toWidgetData(
     return WidgetData(
         place = formatPlace(place.name, place.municipality),
         temperature = ForecastFormat.temperature(current.temperature),
-        sky = SkyCatalog.label(current.sky),
+        sky = skyLabel(current.sky),
         iconRes = weatherIcon(SkyCatalog.iconName(current.sky, isNight)),
         hours = hours.take(4).map { point ->
             val night = ForecastFormat.isNight(point.epochSeconds, solar)
