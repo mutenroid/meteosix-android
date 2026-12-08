@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -34,6 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.core.content.ContextCompat
@@ -52,8 +54,10 @@ fun SettingsScreen(
     val viewModel: SettingsViewModel = viewModel(factory = factory)
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
+    val validating by viewModel.validating.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var apiKey by rememberSaveable { mutableStateOf("") }
+    var showKey by rememberSaveable { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -118,7 +122,24 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.settings_api_key_hint)) },
                     singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
+                    visualTransformation = if (showKey) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingIcon = {
+                        TextButton(onClick = { showKey = !showKey }) {
+                            Text(
+                                stringResource(
+                                    if (showKey) {
+                                        R.string.settings_hide_key
+                                    } else {
+                                        R.string.settings_show_key
+                                    },
+                                ),
+                            )
+                        }
+                    },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
             }
@@ -133,15 +154,36 @@ fun SettingsScreen(
                             viewModel.saveApiKey(apiKey)
                             apiKey = ""
                         },
-                        enabled = apiKey.isNotBlank(),
+                        enabled = apiKey.isNotBlank() && !validating,
                     ) {
-                        Text(stringResource(R.string.settings_save_key))
+                        if (validating) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                        } else {
+                            Text(stringResource(R.string.settings_save_key))
+                        }
                     }
                     if (current.apiKey != null) {
                         TextButton(onClick = viewModel::clearApiKey) {
                             Text(stringResource(R.string.settings_delete_key))
                         }
                     }
+                }
+            }
+
+            notice?.let { currentNotice ->
+                item {
+                    Text(
+                        text = currentNotice.text,
+                        color = if (currentNotice.isError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
 
@@ -263,15 +305,6 @@ fun SettingsScreen(
                 }
             }
 
-            notice?.let {
-                item {
-                    Text(
-                        text = it,
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
         }
     }
 }

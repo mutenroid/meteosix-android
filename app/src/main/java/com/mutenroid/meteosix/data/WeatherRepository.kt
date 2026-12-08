@@ -2,6 +2,7 @@ package com.mutenroid.meteosix.data
 
 import com.mutenroid.meteosix.domain.Forecast
 import com.mutenroid.meteosix.domain.SolarDay
+import com.mutenroid.meteosix.location.SavedLocation
 import com.mutenroid.meteosix.location.locationKey
 
 data class WeatherData(
@@ -10,6 +11,10 @@ data class WeatherData(
     val updatedAt: Long,
     val demo: Boolean,
     val fromCache: Boolean = false,
+    val cities: List<SavedLocation> = emptyList(),
+    val activeIndex: Int = -1,
+    val activeName: String? = null,
+    val notice: String? = null,
 )
 
 class WeatherRepository(

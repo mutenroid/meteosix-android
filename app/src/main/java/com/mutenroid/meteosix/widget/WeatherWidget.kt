@@ -5,11 +5,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.action.actionStartActivity
+import androidx.glance.currentState
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
@@ -22,9 +27,11 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import com.mutenroid.meteosix.MainActivity
 import com.mutenroid.meteosix.MeteoSixApplication
 import com.mutenroid.meteosix.R
 import com.mutenroid.meteosix.data.MeteoSixParser
@@ -39,14 +46,18 @@ import com.mutenroid.meteosix.location.locationKey
 import com.mutenroid.meteosix.ui.skyLabelRes
 import com.mutenroid.meteosix.ui.weatherIcon
 import kotlinx.coroutines.flow.first
+import kotlin.math.ceil
 
 class WeatherWidget : GlanceAppWidget() {
+    override val stateDefinition = PreferencesGlanceStateDefinition
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val data = load(context)
         val noData = context.getString(R.string.widget_no_data)
         val demo = context.getString(R.string.widget_demo)
         provideContent {
-            WeatherWidgetContent(data, noData, demo)
+            val page = currentState<Preferences>()[HOUR_PAGE_KEY] ?: 0
+            WeatherWidgetContent(data, page, noData, demo)
         }
     }
 
@@ -56,18 +67,29 @@ class WeatherWidget : GlanceAppWidget() {
         val container = app.container
         val settings = container.settings.settings.first()
         val demo = settings.demoMode || settings.apiKey.isNullOrBlank()
-
         val skyLabel: (String?) -> String = { context.getString(skyLabelRes(it)) }
+        val selectedCity = settings.cities.getOrNull(settings.activeIndex)
+        val preferredName = if (!demo && !settings.followLocation && selectedCity != null) {
+            formatPlace(selectedCity.name, selectedCity.municipality)
+        } else {
+            null
+        }
 
         if (demo) {
             val forecast = MeteoSixParser.parseForecast(
                 MockData.forecast(),
                 settings.forecastDays,
             )
-            return forecast.toWidgetData(MockData.solar(), demo = true, skyLabel)
+            return forecast.toWidgetData(
+                solar = MockData.solar(),
+                demo = true,
+                skyLabel = skyLabel,
+                preferredName = preferredName,
+                cityCount = settings.cities.size,
+            )
         }
 
-        val city = settings.cities.getOrNull(settings.activeIndex) ?: DEFAULT_LOCATION
+        val city = selectedCity ?: DEFAULT_LOCATION
         val cached = container.cache.get(locationKey(city.latitude, city.longitude))
             ?: return null
         val forecast = MeteoSixParser.parseForecast(
@@ -78,7 +100,13 @@ class WeatherWidget : GlanceAppWidget() {
             runCatching { MeteoSixParser.parseSolarInfo(it) }.getOrNull()
         }.orEmpty()
 
-        return forecast.toWidgetData(solar, demo = false, skyLabel)
+        return forecast.toWidgetData(
+            solar = solar,
+            demo = false,
+            skyLabel = skyLabel,
+            preferredName = preferredName,
+            cityCount = settings.cities.size,
+        )
     }
 }
 
@@ -89,6 +117,7 @@ private data class WidgetData(
     val iconRes: Int,
     val hours: List<WidgetHour>,
     val demo: Boolean,
+    val cityCount: Int,
 )
 
 private data class WidgetHour(
@@ -101,30 +130,36 @@ private fun Forecast.toWidgetData(
     solar: Map<String, SolarDay>,
     demo: Boolean,
     skyLabel: (String?) -> String,
+    preferredName: String?,
+    cityCount: Int,
 ): WidgetData {
     val current = current
     val isNight = ForecastFormat.isNight(current.epochSeconds, solar)
-
-    return WidgetData(
-        place = formatPlace(place.name, place.municipality),
-        temperature = ForecastFormat.temperature(current.temperature),
-        sky = skyLabel(current.sky),
-        iconRes = weatherIcon(SkyCatalog.iconName(current.sky, isNight)),
-        hours = hours.take(4).map { point ->
+    val hours = hours.map { point ->
             val night = ForecastFormat.isNight(point.epochSeconds, solar)
             WidgetHour(
                 time = ForecastFormat.hour(point.epochSeconds),
                 temperature = ForecastFormat.temperature(point.temperature),
                 iconRes = weatherIcon(SkyCatalog.iconName(point.sky, night)),
             )
-        },
+        }
+
+    return WidgetData(
+        place = preferredName?.takeIf { it.isNotBlank() }
+            ?: formatPlace(place.name, place.municipality),
+        temperature = ForecastFormat.temperature(current.temperature),
+        sky = skyLabel(current.sky),
+        iconRes = weatherIcon(SkyCatalog.iconName(current.sky, isNight)),
+        hours = hours,
         demo = demo,
+        cityCount = cityCount,
     )
 }
 
 @Composable
 private fun WeatherWidgetContent(
     data: WidgetData?,
+    hourPage: Int,
     noDataText: String,
     demoText: String,
 ) {
@@ -132,7 +167,8 @@ private fun WeatherWidgetContent(
         modifier = GlanceModifier
             .fillMaxSize()
             .background(ColorProvider(BACKGROUND))
-            .padding(12.dp),
+            .clickable(actionStartActivity<MainActivity>())
+            .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -148,12 +184,22 @@ private fun WeatherWidgetContent(
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (data.cityCount > 1) {
+                WidgetArrow("‹") {
+                    actionRunCallback<PreviousCityAction>()
+                }
+            }
+
             Image(
                 provider = ImageProvider(data.iconRes),
                 contentDescription = data.sky,
-                modifier = GlanceModifier.size(40.dp),
+                modifier = GlanceModifier.size(36.dp),
             )
-            Column(modifier = GlanceModifier.padding(start = 8.dp)) {
+            Column(
+                modifier = GlanceModifier
+                    .defaultWeight()
+                    .padding(start = 6.dp),
+            ) {
                 Text(
                     text = data.place,
                     style = TextStyle(
@@ -166,7 +212,7 @@ private fun WeatherWidgetContent(
                         text = data.temperature,
                         style = TextStyle(
                             color = ColorProvider(FOREGROUND),
-                            fontSize = 26.sp,
+                            fontSize = 24.sp,
                         ),
                     )
                     Spacer(modifier = GlanceModifier.width(6.dp))
@@ -174,46 +220,90 @@ private fun WeatherWidgetContent(
                         text = if (data.demo) "${data.sky} · $demoText" else data.sky,
                         style = TextStyle(
                             color = ColorProvider(FOREGROUND_SECONDARY),
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
                         ),
                     )
                 }
             }
+
+            if (data.cityCount > 1) {
+                WidgetArrow("›") {
+                    actionRunCallback<NextCityAction>()
+                }
+            }
+            WidgetArrow("↻") {
+                actionRunCallback<RefreshWidgetAction>()
+            }
         }
 
-        Spacer(modifier = GlanceModifier.height(8.dp))
+        Spacer(modifier = GlanceModifier.height(6.dp))
+
+        val hourPages = ceil(data.hours.size / HOURS_PER_PAGE.toDouble())
+            .toInt()
+            .coerceAtLeast(1)
+        val safeHourPage = hourPage.coerceIn(0, hourPages - 1)
+        val visibleHours = data.hours
+            .drop(safeHourPage * HOURS_PER_PAGE)
+            .take(HOURS_PER_PAGE)
 
         Row(
             modifier = GlanceModifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            data.hours.forEach { hour ->
-                Column(
-                    modifier = GlanceModifier.defaultWeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = hour.time,
-                        style = TextStyle(
-                            color = ColorProvider(FOREGROUND_SECONDARY),
-                            fontSize = 10.sp,
-                        ),
-                    )
-                    Image(
-                        provider = ImageProvider(hour.iconRes),
-                        contentDescription = null,
-                        modifier = GlanceModifier.size(18.dp),
-                    )
-                    Text(
-                        text = hour.temperature,
-                        style = TextStyle(
-                            color = ColorProvider(FOREGROUND),
-                            fontSize = 11.sp,
-                        ),
-                    )
+            if (hourPages > 1) {
+                WidgetArrow("‹") {
+                    actionRunCallback<PreviousHourPageAction>()
+                }
+            }
+            Row(modifier = GlanceModifier.defaultWeight()) {
+                visibleHours.forEach { hour ->
+                    Column(
+                        modifier = GlanceModifier.defaultWeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = hour.time,
+                            style = TextStyle(
+                                color = ColorProvider(FOREGROUND_SECONDARY),
+                                fontSize = 10.sp,
+                            ),
+                        )
+                        Image(
+                            provider = ImageProvider(hour.iconRes),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(18.dp),
+                        )
+                        Text(
+                            text = hour.temperature,
+                            style = TextStyle(
+                                color = ColorProvider(FOREGROUND),
+                                fontSize = 11.sp,
+                            ),
+                        )
+                    }
+                }
+            }
+            if (hourPages > 1) {
+                WidgetArrow("›") {
+                    actionRunCallback<NextHourPageAction>()
                 }
             }
         }
     }
+}
+
+@Composable
+private fun WidgetArrow(text: String, action: () -> androidx.glance.action.Action) {
+    Text(
+        text = text,
+        modifier = GlanceModifier
+            .clickable(action())
+            .padding(4.dp),
+        style = TextStyle(
+            color = ColorProvider(FOREGROUND_SECONDARY),
+            fontSize = 16.sp,
+        ),
+    )
 }
 
 private val BACKGROUND = Color(0xFF0B4F6C)
