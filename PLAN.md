@@ -4,14 +4,31 @@ Documento de traspaso. Está pensado para que **otra sesión de OpenCode en otro
 equipo** pueda continuar el trabajo sin contexto previo. Léelo entero antes de
 tocar nada, y luego lee `AGENTS.md`.
 
-- **Estado:** plan revisado (v2) y aprobado. Implementación **no iniciada**.
-- **Última actualización:** 2026-11-24
+- **Estado:** plan revisado (v3) y aprobado. Implementación **no iniciada**.
+- **Última actualización:** 2026-12-08
 - **Repo:** <https://github.com/mutenroid/meteosix-android> (privado)
 - **Extensión de referencia congelada en:** `v1.2.0` (`c8d0fe8`)
 
 ---
 
-## 0. Cambios de la revisión v2
+## 0. Cambios de las revisiones
+
+### Revisión v3 (2026-12-08)
+
+Correcciones tras contrastar el plan con el código de la extensión y los
+artefactos reales del SDK:
+
+1. `tests/parser.test.js` tiene **43 comprobaciones** (5 `assert` + 38
+   `assertEquals`), no 46.
+2. `tests/fixtures/forecast.json` es una respuesta **sintética**, no real.
+3. Compose 1.13 y core 1.19 exigen **`compileSdk 37`**, no 37.1. Se mantiene
+   37.1 como versión fijada y se documenta cómo se declara (`compileSdkMinor`).
+4. El intervalo mínimo de refresco pasa a **15 min**, el mínimo de WorkManager.
+5. Se añade **caché persistente para el widget** y se descarta pedir ubicación
+   en segundo plano.
+6. Fechas y horas se fijan a **`Europe/Madrid`**, también en los tests.
+
+### Revisión v2 (2026-11-24)
 
 La revisión de 2026-11-24 detectó que tanto la extensión como el ecosistema
 Android habían evolucionado desde que se escribió la v1. Resumen de lo
@@ -21,7 +38,8 @@ corregido:
    día/noche** e **horizonte real de 96 h (~4 días)**. El cálculo de `endTime`
    cambió para evitar el error 215.
 2. El ecosistema Android saltó una generación: **AGP 9.5**, **Gradle 9.9**,
-   **Kotlin 2.4**, **Compose BOM 2026.11.01**, que exige **`compileSdk 37.1`**.
+   **Kotlin 2.4**, **Compose BOM 2026.11.01**, que exige **`compileSdk 37`**
+   como mínimo (se fija 37.1).
 3. **AGP 9 trae *built-in Kotlin***: ya **no** se aplica el plugin
    `org.jetbrains.kotlin.android`. Aplicarlo rompe el build.
 4. Verificado que **`minSdk 26` sigue siendo válido**: el nuevo mínimo por
@@ -55,7 +73,7 @@ usuario.
 | Package id | **`com.mutenroid.meteosix`** |
 | Mínimo | **Android 8** (`minSdk 26`) |
 | Target | **`targetSdk 36`** (obligatorio desde el 31/08/2026 para apps nuevas) |
-| Compile | **`compileSdk 37.1`** (lo exige Compose 2026.11) |
+| Compile | **`compileSdk 37.1`** (mínimo de Compose 1.13: 37; 37.1 es la versión fijada) |
 | Lenguaje / UI | **Kotlin + Jetpack Compose + Material 3** |
 | Compilación | **Todo en Podman rootless**. Cero instalaciones en el host |
 | JDK | **21 dentro del contenedor**. No tocar asdf ni el JDK 25 del host |
@@ -101,7 +119,7 @@ cd ~/dev/meteosix-weather && git checkout v1.2.0
 | `lib/locations.js` | Ciudades guardadas, `normalizeMunicipality()`, `formatPlace()` |
 | `lib/mock.js` | Datos simulados, incluido **`createMockSolarInfo()`** |
 | `lib/geoclue.js` | Validación de la caja de Galicia (`isInGalicia`) |
-| `tests/fixtures/forecast.json` | **Respuesta real** de la API. Copiar al proyecto Android |
+| `tests/fixtures/forecast.json` | **Respuesta sintética** con la estructura de la API (2 días, 7 instantes). Copiar al proyecto Android; no cubre las 96 h |
 | `tests/parser.test.js` | Casos ya validados, incluidos los de sol/noche. **Portar a JUnit** |
 | `CHANGELOG.md` | Historial; útil para paridad de comportamiento |
 
@@ -198,7 +216,7 @@ features[0].properties.days[].variables[].values[]
 | AGP | **9.5.2** |
 | Gradle | **9.9.2** (AGP 9.5 exige ≥ 9.6.0) |
 | Kotlin | **2.4.21** (KGP mínimo que trae AGP 9: 2.2.10) |
-| Compose BOM | **2026.11.01** (exige Kotlin ≥ 2.2 y `compileSdk 37.1`) |
+| Compose BOM | **2026.11.01** (exige Kotlin ≥ 2.2 y `compileSdk 37` como mínimo) |
 | Glance | **1.2.0** (estable) |
 | `activity-compose` | 1.13.0 |
 | `core-ktx` | 1.19.1 |
@@ -243,6 +261,11 @@ cacheado. El emulador añade ~1,5 GB más.
 - **AGP 9 usa *built-in Kotlin***: **no aplicar** `org.jetbrains.kotlin.android`
   ni `kotlin-android`. Si se aplica, el build falla. Para usar un KGP superior al
   2.2.10 por defecto, declararlo en `buildscript { classpath(...) }`.
+- **`compileSdk 37.1` no es un entero.** AGP 9 lo declara con
+  `compileSdk = 37` + `compileSdkMinor = 1`, o con el bloque
+  `compileSdk { version = release(37) { minorApiLevel = 1 } }`. El mínimo que
+  exigen Compose 1.13 y core 1.19 es 37; 37.1 es la versión fijada, no un
+  requisito de las librerías.
 - `cmdline-tools` necesita `yes | sdkmanager --licenses` en el build.
 - El emulador en contenedor necesita `--device /dev/kvm` y `-no-window` si es
   headless.
@@ -298,7 +321,7 @@ com.mutenroid.meteosix/
    páginas de 8 con marca `+1d`, hasta 4 días reales, última actualización.
 2. **Ciudades** — lista, añadir por búsqueda, borrar. Flechas `< >` en la
    cabecera para alternar.
-3. **Ajustes** — clave API, días de previsión, intervalo (10–240 min), seguir
+3. **Ajustes** — clave API, días de previsión, intervalo (15–240 min), seguir
    ubicación, modo demostración. Aviso de que el horizonte real es ~4 días.
 4. **Primeros pasos** — cómo pedir la clave por correo y dónde pegarla.
 
@@ -323,6 +346,27 @@ Con N ciudades guardadas eso son `2 × N` peticiones por ciclo. Reglas:
 - La caché se **poda**: las ciudades que ya no existen se descartan.
 - Cambiar de ciudad **usa la caché**, no lanza petición nueva.
 - Si la solar falla, se conserva la anterior si la había.
+- **Intervalo mínimo: 15 min.** Es el mínimo de `WorkManager` para trabajo
+  periódico. Para bajar a 10 min haría falta `AlarmManager` o un servicio en
+  primer plano, y no compensa.
+- **Caché persistente para el widget.** Además de la caché en memoria, se
+  guarda la última previsión y el sol por ciudad en DataStore (JSON). El widget
+  pinta desde ahí sin red y sigue mostrando datos tras reiniciar el proceso;
+  WorkManager la actualiza.
+- **Sin ubicación en segundo plano.** No se solicita
+  `ACCESS_BACKGROUND_LOCATION`: el refresco periódico usa la última ubicación
+  conocida (`getLastKnownLocation`) o la ciudad activa. La ubicación precisa
+  solo se pide con la app en primer plano.
+
+### Fechas y zona horaria
+
+- Todo el parseo y el formato usan **`Europe/Madrid`**
+  (`ZoneId.of("Europe/Madrid")`), igual que el parámetro `tz` de la API. No se
+  usa la zona del dispositivo.
+- Afecta a la agrupación por días, `parseSolarInfo`, `isNight`, `formatHour` e
+  `isTomorrow`.
+- Los tests fijan esa zona o inyectan un `Clock`; el contenedor de compilación
+  suele estar en UTC y no debe decidir el resultado.
 
 ### Seguridad de la clave
 
@@ -359,7 +403,8 @@ no se baja de versión (decisión de la sección 5).
 - Copiar `tests/fixtures/forecast.json`.
 - Portar `tests/parser.test.js` a JUnit, **incluidos los casos de sol/noche**.
 
-**Aceptación:** `./build.sh test` verde, con los mismos casos que la extensión.
+**Aceptación:** `./build.sh test` verde, con los mismos 43 casos que la
+extensión. Los tests fijan `Europe/Madrid`.
 
 ### Fase 2 — Pantalla Tiempo
 
@@ -380,7 +425,8 @@ no se baja de versión (decisión de la sección 5).
 
 - DataStore + cifrado, pantalla de ajustes, primeros pasos.
 - `LocationManager` con validación de Galicia.
-- Refresco periódico con WorkManager.
+- Refresco periódico con WorkManager (mínimo 15 min), usando la última
+  ubicación conocida y sin pedir ubicación en segundo plano.
 - Manejo de errores 005/006/215/216/217.
 - Aviso del horizonte real de ~4 días.
 
@@ -397,6 +443,8 @@ no se baja de versión (decisión de la sección 5).
 
 - Glance 1.2.0 con el tiempo actual y las próximas horas.
 - Iconos día/noche también en el widget.
+- El widget pinta desde la caché persistente sin red, incluso tras reiniciar
+  el proceso.
 
 **Aceptación:** captura del widget en la pantalla de inicio del emulador.
 
@@ -574,8 +622,11 @@ Para que nadie pierda tiempo instalando cosas:
 
 ## 12ter. La clave API y los tests
 
-- `tests/fixtures/forecast.json` es una **respuesta real** ya guardada. Los tests
-  del parser **no necesitan red ni clave**.
+- `tests/fixtures/forecast.json` es una **respuesta sintética** ya guardada
+  (2 días, 7 instantes). Los tests del parser **no necesitan red ni clave**.
+  No cubre el horizonte de 96 h ni todos los estados; cuando haya clave,
+  guardar una respuesta real como fixture adicional (sin clave) para completar
+  la cobertura.
 - En la extensión, `tests/parser.test.js` **no** usa clave; `tests/api.test.js`
   sí, y se salta si falta `METEOSIX_API_KEY`.
 - Para el port a Kotlin: **portar solo `parser.test.js`**. `api.test.js` es una
@@ -585,7 +636,8 @@ Para que nadie pierda tiempo instalando cosas:
 
 ### Contenido exacto a portar
 
-`tests/parser.test.js` de la extensión tiene **46 comprobaciones**. Como
+`tests/parser.test.js` de la extensión tiene **43 comprobaciones** (5 `assert` +
+38 `assertEquals`). Como
 referencia de lo que debe quedar cubierto en JUnit:
 
 | Grupo | Qué comprueba |
@@ -600,7 +652,7 @@ referencia de lo que debe quedar cubierto en JUnit:
 | Errores | Respuesta vacía lanza `MeteoSixError` con código `empty` |
 | Demo | Datos simulados: 3 días, 24 horas, temperaturas, datos solares |
 
-**Criterio de aceptación de la Fase 1:** los 46 casos equivalentes en verde.
+**Criterio de aceptación de la Fase 1:** los 43 casos equivalentes en verde.
 
 ---
 
@@ -640,3 +692,8 @@ Por si otra sesión se pregunta «¿y por qué así?»:
 | GitHub Releases y no Play | El usuario descarta Play por coste y burocracia |
 | Sin Hilt | El proyecto es pequeño; constructores explícitos bastan y evitan KSP |
 | Español y gallego | Idioma de la comunidad y de la propia Xunta |
+| `compileSdk 37.1` | Decisión del usuario; las librerías exigen 37 como mínimo |
+| Refresco mínimo 15 min | `WorkManager` no admite trabajo periódico por debajo de 15 min |
+| `Europe/Madrid` en el código | La API usa `tz=Europe/Madrid`; la zona del dispositivo no debe alterar agrupación ni formato |
+| Caché del widget en disco | El widget debe pintar sin red y sobrevivir a reiniciar el proceso |
+| Sin ubicación en segundo plano | Evita un permiso adicional; basta la última ubicación conocida o la ciudad activa |

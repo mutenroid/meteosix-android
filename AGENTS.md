@@ -6,7 +6,7 @@ las fases de trabajo.
 
 ## Estado
 
-Plan revisado (v2) y aprobado. **Implementación no iniciada.**
+Plan revisado (v3) y aprobado. **Implementación no iniciada.**
 
 **El usuario dará el visto bueno explícito antes de empezar.** No crear ramas
 de implementación ni tocar código hasta entonces.
@@ -31,7 +31,7 @@ Android Studio, SDK de Android, Gradle, JDK, `gjs`, GNOME ni Node. Todo el stack
 va en el contenedor. Ver sección 12bis de `PLAN.md`.
 
 Tampoco hace falta una clave API para desarrollar: los tests usan un fixture
-local.
+sintético local.
 
 ## Reglas de trabajo (no negociables)
 
@@ -69,7 +69,7 @@ De ahí salen el parser, los iconos, los textos, `tests/fixtures/forecast.json`
 y los casos de test que hay que portar a Kotlin. Ver secciones 3 y 12ter de
 `PLAN.md`.
 
-**Solo se porta `tests/parser.test.js`** (46 comprobaciones, sin red ni clave).
+**Solo se porta `tests/parser.test.js`** (43 comprobaciones, sin red ni clave).
 `tests/api.test.js` es una prueba manual contra el servicio real y no se porta.
 
 ## Antes de cada PR
