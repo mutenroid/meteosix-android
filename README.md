@@ -3,7 +3,7 @@
 Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
-> **Estado:** en construcción. El plan de trabajo completo está en
+> **Estado:** Fase 0 (andamiaje y stack). El plan de trabajo completo está en
 > [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo, empieza por
 > [`START-HERE.md`](START-HERE.md).
 
@@ -35,10 +35,12 @@ instalar el SDK de Android, Gradle ni un JDK en el sistema.**
 ```sh
 ./build.sh assembleDebug   # APK de depuración en dist/
 ./build.sh test            # tests unitarios
+./build.sh lint            # Android Lint
 ./build.sh bundleRelease   # AAB de release
 ```
 
-Detalles en [`docs/compilacion.md`](docs/compilacion.md) (a crear en la Fase 0).
+La primera ejecución construye la imagen Podman y descarga el SDK; después
+queda cacheado. Detalles en [`docs/compilacion.md`](docs/compilacion.md).
 
 ## Instalar
 
