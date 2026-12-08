@@ -4,6 +4,13 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.3.1] - 2026-12-08
+
+### Corregido
+
+- Al reanudar la app se sincroniza la ciudad activa con la elegida en el
+  widget, sin llamar a la API.
+
 ## [0.3.0] - 2026-12-08
 
 ### Añadido
