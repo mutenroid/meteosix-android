@@ -21,6 +21,27 @@ class WeatherRepository(
     private val client: MeteoSixClient = MeteoSixClient(),
     private val cache: WeatherCacheRepository? = null,
 ) {
+    suspend fun cached(
+        latitude: Double,
+        longitude: Double,
+        days: Int = 4,
+    ): WeatherData? {
+        val cached = cache?.get(locationKey(latitude, longitude)) ?: return null
+        return runCatching {
+            val forecast = MeteoSixParser.parseForecast(cached.forecast, days)
+            val solar = cached.solar?.let {
+                runCatching { MeteoSixParser.parseSolarInfo(it) }.getOrNull()
+            }.orEmpty()
+            WeatherData(
+                forecast = forecast,
+                solar = solar,
+                updatedAt = cached.updatedAt,
+                demo = false,
+                fromCache = true,
+            )
+        }.getOrNull()
+    }
+
     suspend fun load(
         apiKey: String? = null,
         latitude: Double = 43.3623,

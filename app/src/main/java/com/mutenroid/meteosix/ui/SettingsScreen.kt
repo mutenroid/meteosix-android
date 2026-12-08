@@ -2,6 +2,7 @@ package com.mutenroid.meteosix.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,8 @@ fun SettingsScreen(
     onFirstSteps: () -> Unit,
 ) {
     val viewModel: SettingsViewModel = viewModel(factory = factory)
+    BackHandler(onBack = onBack)
+
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
     val validating by viewModel.validating.collectAsStateWithLifecycle()
