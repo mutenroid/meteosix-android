@@ -1,0 +1,28 @@
+FROM localhost/meteosix-android-builder:latest
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libasound2t64 \
+        libgbm1 \
+        libgl1 \
+        libnss3 \
+        libpulse0 \
+        libx11-6 \
+        libxcomposite1 \
+        libxcursor1 \
+        libxdamage1 \
+        libxfixes3 \
+        libxi6 \
+        libxkbcommon0 \
+        libxrandr2 \
+        libxtst6 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN yes | sdkmanager --sdk_root="$ANDROID_SDK_ROOT" --licenses > /dev/null \
+    && sdkmanager --sdk_root="$ANDROID_SDK_ROOT" \
+        "emulator" \
+        "system-images;android-36;default;x86_64"
+
+RUN chmod -R a+rX "$ANDROID_SDK_ROOT/emulator" "$ANDROID_SDK_ROOT/platform-tools"
+
+ENV PATH=$ANDROID_SDK_ROOT/emulator:${PATH}

@@ -1,7 +1,10 @@
 package com.mutenroid.meteosix.location
 
+import kotlinx.serialization.Serializable
+
 const val MAIN_LOCATION = -1
 
+@Serializable
 data class SavedLocation(
     val name: String,
     val municipality: String,

@@ -20,6 +20,12 @@ data class ApiException(
 @Serializable
 data class Feature(
     val properties: Properties? = null,
+    val geometry: Geometry? = null,
+)
+
+@Serializable
+data class Geometry(
+    val coordinates: List<Double>? = null,
 )
 
 @Serializable

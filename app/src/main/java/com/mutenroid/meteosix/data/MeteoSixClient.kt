@@ -94,6 +94,8 @@ class MeteoSixClient(
                     name = properties.name,
                     municipality = properties.municipality,
                     province = properties.province,
+                    latitude = feature.geometry?.coordinates?.getOrNull(1),
+                    longitude = feature.geometry?.coordinates?.getOrNull(0),
                 )
             }
         }

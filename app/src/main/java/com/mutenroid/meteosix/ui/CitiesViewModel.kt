@@ -1,0 +1,150 @@
+package com.mutenroid.meteosix.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.mutenroid.meteosix.data.MeteoSixException
+import com.mutenroid.meteosix.di.AppContainer
+import com.mutenroid.meteosix.domain.Place
+import com.mutenroid.meteosix.location.SavedLocation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class Notice(
+    val text: String,
+    val isError: Boolean = false,
+)
+
+data class CitiesUiState(
+    val cities: List<SavedLocation> = emptyList(),
+    val activeIndex: Int = -1,
+    val apiKeyConfigured: Boolean = false,
+    val demoMode: Boolean = true,
+    val query: String = "",
+    val results: List<Place> = emptyList(),
+    val searching: Boolean = false,
+    val notice: Notice? = null,
+)
+
+class CitiesViewModel(
+    private val container: AppContainer,
+) : ViewModel() {
+    private val settings = container.settings.settings.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        null,
+    )
+    private val query = MutableStateFlow("")
+    private val results = MutableStateFlow<List<Place>>(emptyList())
+    private val searching = MutableStateFlow(false)
+    private val notice = MutableStateFlow<Notice?>(null)
+
+    val state: StateFlow<CitiesUiState> = combine(
+        settings,
+        query,
+        results,
+        searching,
+        notice,
+    ) { settings, query, results, searching, notice ->
+        CitiesUiState(
+            cities = settings?.cities.orEmpty(),
+            activeIndex = settings?.activeIndex ?: -1,
+            apiKeyConfigured = !settings?.apiKey.isNullOrBlank(),
+            demoMode = settings?.demoMode ?: true,
+            query = query,
+            results = results,
+            searching = searching,
+            notice = notice,
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        CitiesUiState(),
+    )
+
+    fun onQueryChange(value: String) {
+        query.value = value
+        notice.value = null
+    }
+
+    fun search() {
+        val current = settings.value ?: return
+        val key = current.apiKey
+        if (current.demoMode || key.isNullOrBlank()) {
+            notice.value = Notice(
+                "Configura la clave API en Ajustes para buscar localidades.",
+                isError = true,
+            )
+            return
+        }
+        if (query.value.isBlank()) return
+
+        viewModelScope.launch {
+            searching.value = true
+            results.value = emptyList()
+            notice.value = null
+            try {
+                results.value = container.client.findPlaces(query.value, key)
+                if (results.value.isEmpty()) {
+                    notice.value = Notice("No se encontraron localidades.")
+                }
+            } catch (error: MeteoSixException) {
+                notice.value = Notice(messageFor(error), isError = true)
+            } catch (_: Exception) {
+                notice.value = Notice(
+                    "No se pudo buscar. Revisa la conexión.",
+                    isError = true,
+                )
+            } finally {
+                searching.value = false
+            }
+        }
+    }
+
+    fun add(place: Place) {
+        val latitude = place.latitude
+        val longitude = place.longitude
+        if (latitude == null || longitude == null) {
+            notice.value = Notice(
+                "La localidad no tiene coordenadas.",
+                isError = true,
+            )
+            return
+        }
+
+        val city = SavedLocation(
+            name = place.name ?: place.municipality ?: "Ciudad",
+            municipality = place.municipality ?: "",
+            latitude = latitude,
+            longitude = longitude,
+        )
+
+        viewModelScope.launch {
+            val index = container.settings.addCity(city)
+            container.settings.setActiveCity(index)
+            notice.value = Notice("Ciudad añadida.")
+        }
+    }
+
+    fun select(index: Int, onDone: () -> Unit = {}) {
+        viewModelScope.launch {
+            container.settings.setActiveCity(index)
+            onDone()
+        }
+    }
+
+    fun remove(index: Int) {
+        viewModelScope.launch {
+            container.settings.removeCity(index)
+        }
+    }
+
+    private fun messageFor(error: MeteoSixException): String = when (error.code) {
+        "005", "006" -> "La clave API no es válida."
+        "217" -> "MeteoSix solo cubre Galicia."
+        else -> error.message ?: "Error de MeteoSix."
+    }
+}

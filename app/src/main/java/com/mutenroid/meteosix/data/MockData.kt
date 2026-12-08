@@ -19,11 +19,11 @@ object MockData {
             .toLocalDate()
             .atStartOfDay(MADRID)
 
-        val days = (0 until 3).map { dayIndex ->
+        val days = (0 until 4).map { dayIndex ->
             val dayStart = startOfDay.plusDays(dayIndex.toLong())
             val values = (0 until 24).map { hour ->
                 val dateTime = dayStart.plusHours(hour.toLong())
-                dateTime to valueAt(hour)
+                dateTime to valueAt(hour, dayIndex)
             }
 
             Day(
@@ -54,7 +54,7 @@ object MockData {
         return MeteoSixResponse(features = listOf(Feature(properties = properties)))
     }
 
-    fun solar(now: ZonedDateTime = nowInMadrid(), days: Int = 3): Map<String, SolarDay> {
+    fun solar(now: ZonedDateTime = nowInMadrid(), days: Int = 4): Map<String, SolarDay> {
         val startOfDay = now.withZoneSameInstant(MADRID)
             .toLocalDate()
             .atStartOfDay(MADRID)
@@ -96,7 +96,7 @@ object MockData {
         },
     )
 
-    private fun valueAt(hour: Int): HourData = HourData(
+    private fun valueAt(hour: Int, dayIndex: Int): HourData = HourData(
         sky = when {
             hour in 7..10 -> "PARTLY_CLOUDY"
             hour in 11..15 -> "SUNNY"
@@ -105,13 +105,13 @@ object MockData {
             hour >= 22 || hour < 3 -> "MIST"
             else -> "SHOWERS"
         },
-        temperature = (15 + 5 * sin((hour - 6) / 24.0 * 2 * PI)).roundToInt(),
+        temperature = (15 + 5 * sin((hour - 6) / 24.0 * 2 * PI) + dayIndex).roundToInt(),
         windSpeed = ((9 + 4 * sin(hour / 6.0)) * 10).roundToInt() / 10.0,
         windDirection = 225.0,
-        precipitation = if (hour in 3..5) 0.4 else 0.0,
+        precipitation = if (hour in 3..5) 0.4 + dayIndex * 0.2 else 0.0,
         humidity = (72 + 10 * cos(hour / 24.0 * 2 * PI)).roundToInt(),
         pressure = 1016,
-        cloudCover = if (hour in 11..15) 20 else 65,
+        cloudCover = if (hour in 11..15) 20 + dayIndex * 10 else 65,
     )
 
     private data class HourData(
