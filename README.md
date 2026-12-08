@@ -3,9 +3,9 @@
 Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
-> **Estado:** Fase 0 (andamiaje y stack). El plan de trabajo completo está en
-> [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo, empieza por
-> [`START-HERE.md`](START-HERE.md).
+> **Estado:** Fase 3/4 (ciudades, ajustes y emulador). El plan de trabajo
+> completo está en [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo,
+> empieza por [`START-HERE.md`](START-HERE.md).
 
 ## Qué será
 
@@ -41,6 +41,18 @@ instalar el SDK de Android, Gradle ni un JDK en el sistema.**
 
 La primera ejecución construye la imagen Podman y descarga el SDK; después
 queda cacheado. Detalles en [`docs/compilacion.md`](docs/compilacion.md).
+
+## Emulador
+
+```sh
+./emulator.sh start
+./emulator.sh wait
+./emulator.sh install
+./emulator.sh shot
+```
+
+Usa Android 36 en Podman con `/dev/kvm`. Detalles y limitaciones en
+[`docs/emulador.md`](docs/emulador.md).
 
 ## Instalar
 

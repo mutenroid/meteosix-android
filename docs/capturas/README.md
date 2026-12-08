@@ -1,0 +1,22 @@
+# Capturas
+
+Capturas del emulador Android 36 (API 36, `x86_64`) con la app en **modo
+demostración**, tomadas durante la Fase 3/4.
+
+| Fichero | Pantalla |
+|---|---|
+| `tiempo.png` | Tiempo actual, próximas horas y próximos días |
+| `horas-pagina-2.png` | Segunda página de horas, con `+1d` |
+| `dias.png` | Lista de días y fuente de datos |
+| `ciudades.png` | Ciudades en modo demostración |
+| `ajustes.png` | Ajustes, clave API y sliders |
+
+Para regenerarlas:
+
+```sh
+./build.sh assembleDebug
+./emulator.sh start
+./emulator.sh wait
+./emulator.sh install
+./emulator.sh shot
+```

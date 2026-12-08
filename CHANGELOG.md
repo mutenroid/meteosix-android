@@ -6,6 +6,16 @@ usa versionado semántico.
 
 ## [No publicado]
 
+### Añadido
+
+- Pantalla del tiempo con tiempo actual, próximas 24 h en tres páginas y hasta
+  cuatro días, con iconos de día y noche.
+- Ciudades guardadas, búsqueda con `findPlaces` y cambio de ciudad activa.
+- Ajustes con clave API cifrada con Android Keystore, modo demostración, días
+  de previsión y intervalo de refresco.
+- Ubicación aproximada, caché persistente y refresco periódico con WorkManager.
+- Emulador Android 36 en Podman con capturas y comandos de interacción.
+
 ## [0.1.0] - 2026-12-08
 
 ### Añadido
