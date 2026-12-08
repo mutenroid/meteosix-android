@@ -6,7 +6,7 @@ las fases de trabajo.
 
 ## Estado
 
-Plan revisado (v3) y aprobado. **Fases 0–7 implementadas** y **v0.3.0
+Plan revisado (v3) y aprobado. **Fases 0–7 implementadas** y **v0.3.1
 publicada**: release firmada con R8, APK/AAB, widget y traducción al gallego.
 El repositorio es público (GPLv3). La **clave API de MeteoSix nunca se
 commitea**: cada usuario la introduce en Ajustes.

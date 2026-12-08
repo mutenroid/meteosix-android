@@ -58,44 +58,29 @@ class WeatherViewModel(
         viewModelScope.launch { selectCityNow(index) }
     }
 
-    fun refreshIfSettingsChanged() {
+    fun refreshIfSettingsChanged() = syncFromSettings()
+
+    fun onReturnFromCities() = syncFromSettings()
+
+    /**
+     * Sincroniza con los ajustes sin llamar a la API si solo cambió la ciudad
+     * activa. Se usa al volver de Ajustes/Ciudades y al reanudar la app, para
+     * que el widget y la app compartan la ciudad seleccionada.
+     */
+    fun syncFromSettings() {
         viewModelScope.launch {
             val settings = container.settings.settings.first()
-            val previous = lastSettings
-
-            if (previous == null) {
-                loadAll()
-                return@launch
-            }
+            val previous = lastSettings ?: return@launch
 
             val configChanged = settings.apiKey != previous.apiKey ||
                 settings.demoMode != previous.demoMode ||
                 settings.forecastDays != previous.forecastDays ||
                 settings.refreshMinutes != previous.refreshMinutes ||
-                settings.followLocation != previous.followLocation
+                settings.followLocation != previous.followLocation ||
+                settings.cities != previous.cities
 
             when {
                 configChanged -> loadAll()
-                settings.activeIndex != previous.activeIndex ->
-                    selectCityNow(settings.activeIndex)
-
-                else -> lastSettings = settings
-            }
-        }
-    }
-
-    fun onReturnFromCities() {
-        viewModelScope.launch {
-            val settings = container.settings.settings.first()
-            val previous = lastSettings
-
-            if (previous == null) {
-                loadAll()
-                return@launch
-            }
-
-            when {
-                settings.cities != previous.cities -> loadAll()
                 settings.activeIndex != previous.activeIndex ->
                     selectCityNow(settings.activeIndex)
 
