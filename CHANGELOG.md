@@ -4,6 +4,23 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.3.0] - 2026-12-08
+
+### Añadido
+
+- El correo de solicitud de clave incluye un cuerpo redactado.
+- Caché por ciudad: cambiar de ciudad usa los datos guardados y no llama a la API.
+- El refresco manual y el programado cargan y cachean todas las ciudades.
+- Volver de Ajustes sin cambios ya no refresca la previsión.
+- Flechas de ciudad contiguas en la app y en el widget.
+- Widget 4×2 con viento, lluvia, humedad, presión, seis horas y actualización.
+- Pull-to-refresh en la pantalla principal.
+
+### Corregido
+
+- Las flechas de ciudad del widget cambian la ciudad sin llamar a la API.
+- R8 conserva las acciones del widget.
+
 ## [0.2.1] - 2026-12-08
 
 ### Corregido

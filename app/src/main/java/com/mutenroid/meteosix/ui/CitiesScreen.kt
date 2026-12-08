@@ -1,5 +1,6 @@
 package com.mutenroid.meteosix.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,8 @@ fun CitiesScreen(
     onBack: () -> Unit,
     onCitySelected: () -> Unit,
 ) {
+    BackHandler(onBack = onBack)
+
     val viewModel: CitiesViewModel = viewModel(factory = factory)
     val state by viewModel.state.collectAsStateWithLifecycle()
 

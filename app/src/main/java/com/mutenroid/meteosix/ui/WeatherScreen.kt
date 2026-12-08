@@ -182,19 +182,17 @@ private fun WeatherHeader(
     val canSwitch = data.cities.size > 1
 
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (canSwitch) {
-            TextButton(
-                onClick = { onSelectCity(previousCityIndex(data)) },
-            ) {
-                Text("‹")
-            }
-        }
         Text(
             text = name,
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.weight(1f),
         )
         if (canSwitch) {
+            TextButton(
+                onClick = { onSelectCity(previousCityIndex(data)) },
+            ) {
+                Text("‹")
+            }
             TextButton(
                 onClick = { onSelectCity(nextCityIndex(data)) },
             ) {

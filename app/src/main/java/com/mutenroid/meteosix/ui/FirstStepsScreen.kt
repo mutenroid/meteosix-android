@@ -1,5 +1,6 @@
 package com.mutenroid.meteosix.ui
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,8 @@ import com.mutenroid.meteosix.R
 @Composable
 fun FirstStepsScreen(onBack: () -> Unit) {
     val uriHandler = LocalUriHandler.current
+    val subject = stringResource(R.string.first_steps_email_subject)
+    val body = stringResource(R.string.first_steps_email_body)
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         Column(
@@ -44,7 +47,8 @@ fun FirstStepsScreen(onBack: () -> Unit) {
                 onClick = {
                     uriHandler.openUri(
                         "mailto:administracion-web.meteogalicia@xunta.gal" +
-                            "?subject=Solicitud%20de%20clave%20API%20MeteoSix",
+                            "?subject=${Uri.encode(subject)}" +
+                            "&body=${Uri.encode(body)}",
                     )
                 },
             ) {

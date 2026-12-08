@@ -37,11 +37,11 @@ fun MeteoSixApp() {
                 CitiesScreen(
                     factory = factory,
                     onBack = {
-                        weatherViewModel.refresh()
+                        weatherViewModel.onReturnFromCities()
                         navController.popBackStack()
                     },
                     onCitySelected = {
-                        weatherViewModel.refresh()
+                        weatherViewModel.onReturnFromCities()
                         navController.popBackStack()
                     },
                 )
@@ -50,7 +50,7 @@ fun MeteoSixApp() {
                 SettingsScreen(
                     factory = factory,
                     onBack = {
-                        weatherViewModel.refresh()
+                        weatherViewModel.refreshIfSettingsChanged()
                         navController.popBackStack()
                     },
                     onFirstSteps = { navController.navigate("first-steps") },

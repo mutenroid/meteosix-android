@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import com.mutenroid.meteosix.MeteoSixApplication
 import com.mutenroid.meteosix.work.RefreshScheduler
 import kotlinx.coroutines.flow.first
@@ -16,7 +18,7 @@ class PreviousCityAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        switchCity(context, -1)
+        switchCity(context, glanceId, -1)
     }
 }
 
@@ -26,7 +28,7 @@ class NextCityAction : ActionCallback {
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        switchCity(context, 1)
+        switchCity(context, glanceId, 1)
     }
 }
 
@@ -61,20 +63,32 @@ class RefreshWidgetAction : ActionCallback {
     }
 }
 
-private suspend fun switchCity(context: Context, delta: Int) {
+private suspend fun switchCity(
+    context: Context,
+    glanceId: GlanceId,
+    delta: Int,
+) {
     val app = context.applicationContext as? MeteoSixApplication ?: return
     val settings = app.container.settings.settings.first()
     val cities = settings.cities
     if (cities.size < 2) return
 
-    val current = settings.activeIndex
-    val base = if (current in cities.indices) current else if (delta > 0) -1 else cities.size
-    val next = Math.floorMod(base + delta, cities.size)
+    val preferences = getAppWidgetState(
+        context,
+        PreferencesGlanceStateDefinition,
+        glanceId,
+    )
+    val current = preferences[WIDGET_CITY_KEY]
+        ?: settings.activeIndex.takeIf { it in cities.indices }
+        ?: 0
+    val next = Math.floorMod(current + delta, cities.size)
 
+    updateAppWidgetState(context, glanceId) {
+        it[WIDGET_CITY_KEY] = next
+    }
     app.container.settings.setFollowLocation(false)
     app.container.settings.setActiveCity(next)
-    RefreshScheduler.refreshNow(context)
-    WeatherWidget().updateAll(context)
+    WeatherWidget().update(context, glanceId)
 }
 
 private suspend fun updateHourPage(

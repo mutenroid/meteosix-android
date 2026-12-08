@@ -7,9 +7,10 @@
     <string name="weather_updated">Actualizado a las %1$s</string>
     <string name="weather_refresh">Actualizar</string>
     <string name="weather_demo">Modo demostración</string>
-    <string name="weather_offline">Sin conexión: datos guardados</string>
+    <string name="weather_offline">Datos guardados</string>
     <string name="weather_next_hours">Próximas horas</string>
     <string name="weather_next_days">Próximos días</string>
+    <string name="weather_wind">Viento</string>
     <string name="weather_humidity">Humedad</string>
     <string name="weather_pressure">Presión</string>
     <string name="weather_precipitation">Lluvia</string>
@@ -97,4 +98,6 @@
     <string name="settings_key_outside">La clave es válida, pero la ubicación está fuera de Galicia.</string>
     <string name="settings_key_check_failed">No se pudo comprobar la clave. Revisa la conexión.</string>
     <string name="settings_key_deleted">Clave borrada. Modo demostración activado.</string>
+    <string name="first_steps_email_subject">Solicitud de clave API MeteoSix</string>
+    <string name="first_steps_email_body">Buenos días:\n\nSolicito la provisión de una clave de usuario para la API MeteoSIX.\nLa utilizaría en una aplicacion nativa de Android y sin ánimo de lucro, que consulta la previsión por concello y muestra la prevision del tiempo.\nLa clave quedaría asociada a mi correo y no se publicaría ni se compartiría.\n\nGracias de antemano\n\nUn saludo</string>
 </resources>
