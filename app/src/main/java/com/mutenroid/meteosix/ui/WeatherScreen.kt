@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mutenroid.meteosix.R
 import com.mutenroid.meteosix.data.WeatherData
 import com.mutenroid.meteosix.domain.DayForecast
@@ -45,7 +44,11 @@ import com.mutenroid.meteosix.domain.SolarDay
 import com.mutenroid.meteosix.location.formatPlace
 
 @Composable
-fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
+fun WeatherScreen(
+    viewModel: WeatherViewModel,
+    onOpenCities: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -73,6 +76,8 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                 is WeatherUiState.Success -> WeatherContent(
                     data = current.data,
                     onRefresh = viewModel::refresh,
+                    onOpenCities = onOpenCities,
+                    onOpenSettings = onOpenSettings,
                 )
             }
         }
@@ -80,12 +85,23 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 }
 
 @Composable
-private fun WeatherContent(data: WeatherData, onRefresh: () -> Unit) {
+private fun WeatherContent(
+    data: WeatherData,
+    onRefresh: () -> Unit,
+    onOpenCities: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        item {
+            NavigationRow(
+                onOpenCities = onOpenCities,
+                onOpenSettings = onOpenSettings,
+            )
+        }
         item { WeatherHeader(data, onRefresh) }
         item { CurrentWeatherCard(data) }
         item { HourlySection(data) }
@@ -128,9 +144,34 @@ private fun WeatherHeader(data: WeatherData, onRefresh: () -> Unit) {
                     color = MaterialTheme.colorScheme.tertiary,
                 )
             }
+            if (data.fromCache) {
+                Text(
+                    text = stringResource(R.string.weather_offline),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
         TextButton(onClick = onRefresh) {
             Text(stringResource(R.string.weather_refresh))
+        }
+    }
+}
+
+@Composable
+private fun NavigationRow(
+    onOpenCities: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+    ) {
+        TextButton(onClick = onOpenCities) {
+            Text(stringResource(R.string.weather_cities))
+        }
+        TextButton(onClick = onOpenSettings) {
+            Text(stringResource(R.string.weather_settings))
         }
     }
 }

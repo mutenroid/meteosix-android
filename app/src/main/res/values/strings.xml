@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MeteoSix Weather</string>
+
+    <string name="weather_cities">Ciudades</string>
+    <string name="weather_settings">Ajustes</string>
     <string name="weather_updated">Actualizado %1$s</string>
     <string name="weather_refresh">Actualizar</string>
     <string name="weather_demo">Modo demostración</string>
+    <string name="weather_offline">Sin conexión: datos guardados</string>
     <string name="weather_next_hours">Próximas horas</string>
     <string name="weather_next_days">Próximos días</string>
     <string name="weather_humidity">Humedad</string>
@@ -15,4 +19,41 @@
     <string name="weather_error">No se pudo cargar la previsión</string>
     <string name="weather_empty">No hay datos para esta ubicación</string>
     <string name="weather_retry">Reintentar</string>
+
+    <string name="cities_title">Ciudades</string>
+    <string name="cities_no_key">Modo demostración: configura la clave API en Ajustes para buscar.</string>
+    <string name="cities_search_hint">Buscar localidad</string>
+    <string name="cities_search">Buscar</string>
+    <string name="cities_searching">Buscando…</string>
+    <string name="cities_results">Resultados</string>
+    <string name="cities_saved">Ciudades guardadas</string>
+    <string name="cities_empty">No hay ciudades guardadas. Se usa A Coruña por defecto.</string>
+    <string name="cities_add">Añadir</string>
+    <string name="cities_use">Usar</string>
+    <string name="cities_delete">Borrar</string>
+    <string name="cities_active">Activa</string>
+
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_api_key">Clave API</string>
+    <string name="settings_api_key_hint">Pega aquí tu clave</string>
+    <string name="settings_save_key">Guardar</string>
+    <string name="settings_delete_key">Borrar clave</string>
+    <string name="settings_key_configured">Clave configurada.</string>
+    <string name="settings_key_missing">Sin clave: la app usa el modo demostración.</string>
+    <string name="settings_key_note">Se guarda cifrada con Android Keystore y no se comparte.</string>
+    <string name="settings_demo">Modo demostración</string>
+    <string name="settings_demo_note">Muestra datos simulados sin usar la API.</string>
+    <string name="settings_days">Días de previsión: %1$d</string>
+    <string name="settings_days_note">Los modelos reales publican unas 96 h (~4 días).</string>
+    <string name="settings_refresh">Refresco cada %1$d min</string>
+    <string name="settings_refresh_note">Mínimo 15 min (límite de WorkManager).</string>
+    <string name="settings_follow">Seguir ubicación</string>
+    <string name="settings_follow_note">Usa la última ubicación conocida; no se pide ubicación en segundo plano.</string>
+    <string name="settings_permission_missing">Permiso de ubicación no concedido.</string>
+    <string name="settings_first_steps">Primeros pasos: solicitar la clave</string>
+
+    <string name="first_steps_title">Primeros pasos</string>
+    <string name="first_steps_body">MeteoSix necesita una clave API gratuita, personal y ligada a tu correo. No va incluida en la app.</string>
+    <string name="first_steps_request">Solicitar clave por correo</string>
+    <string name="first_steps_where">Cuando la recibas, pégala en Ajustes → Clave API.</string>
 </resources>

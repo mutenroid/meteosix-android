@@ -5,6 +5,8 @@ data class Place(
     val name: String?,
     val municipality: String?,
     val province: String?,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )
 
 data class ForecastPoint(

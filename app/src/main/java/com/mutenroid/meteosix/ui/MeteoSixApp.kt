@@ -1,11 +1,64 @@
 package com.mutenroid.meteosix.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.mutenroid.meteosix.MeteoSixApplication
 import com.mutenroid.meteosix.ui.theme.MeteoSixTheme
 
 @Composable
 fun MeteoSixApp() {
+    val context = LocalContext.current
+    val app = context.applicationContext as MeteoSixApplication
+    val factory = remember(app.container) {
+        AppViewModelFactory(app.container)
+    }
+    val weatherViewModel: WeatherViewModel = viewModel(factory = factory)
+
     MeteoSixTheme {
-        WeatherScreen()
+        val navController = rememberNavController()
+
+        NavHost(
+            navController = navController,
+            startDestination = "weather",
+        ) {
+            composable("weather") {
+                WeatherScreen(
+                    viewModel = weatherViewModel,
+                    onOpenCities = { navController.navigate("cities") },
+                    onOpenSettings = { navController.navigate("settings") },
+                )
+            }
+            composable("cities") {
+                CitiesScreen(
+                    factory = factory,
+                    onBack = {
+                        weatherViewModel.refresh()
+                        navController.popBackStack()
+                    },
+                    onCitySelected = {
+                        weatherViewModel.refresh()
+                        navController.popBackStack()
+                    },
+                )
+            }
+            composable("settings") {
+                SettingsScreen(
+                    factory = factory,
+                    onBack = {
+                        weatherViewModel.refresh()
+                        navController.popBackStack()
+                    },
+                    onFirstSteps = { navController.navigate("first-steps") },
+                )
+            }
+            composable("first-steps") {
+                FirstStepsScreen(onBack = { navController.popBackStack() })
+            }
+        }
     }
 }
