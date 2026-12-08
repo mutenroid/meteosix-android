@@ -5,9 +5,14 @@ Las tres propuestas están en SVG y PNG de 512×512. La app usa de momento la
 
 | Propuesta | Fichero | Idea |
 |---|---|---|
-| 1 (recomendada) | `propuesta-1-sol-nube-horizonte.svg` | Sol bajo, nube geométrica y horizonte que sugiere la ría |
+| 1 (elegida) | `icono-elegido.svg` | Sol a la derecha, nube geométrica y horizonte que sugiere la ría |
 | 2 | `propuesta-2-nube-galicia.svg` | Nube con la silueta de Galicia; muy identificable, pero se emborrona a tamaños pequeños |
 | 3 | `propuesta-3-gota-sol.svg` | Gota y sol minimalistas; limpio pero menos distintivo |
+
+La propuesta 1 es la elegida: sol y nube estilizados, formas gruesas y legibles
+a 48 dp. `icono-elegido.png` es la vista de 512×512; el icono real es el
+adaptativo vectorial, con capa monocroma para los iconos tematizados de
+Android 13+.
 
 `propuestas.png` es una vista conjunta para comparar.
 
