@@ -6,10 +6,10 @@ las fases de trabajo.
 
 ## Estado
 
-Plan revisado (v3) y aprobado. **Fases 0–7 implementadas**: release firmada con
-R8, APK/AAB, traducción al gallego y widget. Pendiente **decidir la visibilidad
-del repositorio** (privado ahora) y publicar el release; no se ha creado ningún
-tag ni release.
+Plan revisado (v3) y aprobado. **Fases 0–7 implementadas** y **v0.1.0
+publicada**: release firmada con R8, APK/AAB, widget y traducción al gallego.
+El repositorio es público (GPLv3). La **clave API de MeteoSix nunca se
+commitea**: cada usuario la introduce en Ajustes.
 
 El usuario ya dio el visto bueno para empezar. Cada fase sigue siendo una rama
 y una PR; no se mergea ni se etiqueta sin petición explícita.
