@@ -6,12 +6,11 @@ las fases de trabajo.
 
 ## Estado
 
-Plan revisado (v3) y aprobado. **Implementación no iniciada.**
+Plan revisado (v3) y aprobado. **Fase 0 completada** (andamiaje y stack); la
+Fase 1 es el siguiente paso.
 
-**El usuario dará el visto bueno explícito antes de empezar.** No crear ramas
-de implementación ni tocar código hasta entonces.
-
-Empieza por la Fase 0 de `PLAN.md` cuando recibas ese visto bueno.
+El usuario ya dio el visto bueno para empezar. Cada fase sigue siendo una rama
+y una PR; no se mergea ni se etiqueta sin petición explícita.
 
 ## Este trabajo se hace en otro equipo
 
