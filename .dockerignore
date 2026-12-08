@@ -1,0 +1,9 @@
+.git
+.gradle
+.kotlin
+build
+app/build
+dist
+captures
+.idea
+*.iml

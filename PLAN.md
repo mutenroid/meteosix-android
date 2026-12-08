@@ -760,13 +760,15 @@ Si `/dev/kvm` no es accesible, el emulador irá por software (muy lento) o no
 arrancará. El usuario debe añadirse al grupo `kvm` y reiniciar sesión. **En el
 equipo de origen no hizo falta** porque el dispositivo está en modo 0666.
 
-### 12.6. Empezar la Fase 0
+### 12.6. Empezar la Fase 1
+
+La Fase 0 ya está completada en este repo. Para continuar:
 
 ```sh
-git checkout -b feature/fase-0-andamiaje
+git checkout -b feature/fase-1-nucleo-datos
 ```
 
-Y seguir la sección 7.
+Y seguir la Fase 1 de la sección 7.
 
 ### 12.7. Reglas que no cambian
 

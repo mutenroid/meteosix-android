@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MeteoSix Weather</string>
+    <string name="phase0_placeholder">Andamiaje de la Fase 0</string>
+</resources>

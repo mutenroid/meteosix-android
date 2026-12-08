@@ -1,7 +1,8 @@
 # Traspaso — lee esto primero
 
-Trabajo pendiente en este repo. **Este repo contiene solo documentación**; el
-código empieza en la Fase 0.
+Trabajo pendiente en este repo. **La Fase 0 está completada**: el andamiaje,
+el stack Podman y la app Compose vacía ya existen. El siguiente paso es la
+Fase 1 (núcleo de datos).
 
 ## Orden de lectura
 
@@ -11,8 +12,9 @@ código empieza en la Fase 0.
 
 ## Antes de escribir una línea de código
 
-El usuario **dará el visto bueno explícito** para empezar. Hasta entonces, no
-crear ramas de implementación.
+El usuario ya dio el visto bueno para la Fase 0. Para las siguientes fases,
+cada cambio sigue siendo una rama y una PR; no crear ramas de implementación
+sin petición.
 
 ## Puesta en marcha en un equipo nuevo (resumen)
 
@@ -34,8 +36,8 @@ cd ~/dev/meteosix-weather && git checkout v1.2.0
 podman --version
 podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version   # OpenJDK 21
 
-# 5. Empezar
-cd ~/dev/meteosix-android && git checkout -b feature/fase-0-andamiaje
+# 5. Empezar la Fase 1
+cd ~/dev/meteosix-android && git checkout -b feature/fase-1-nucleo-datos
 ```
 
 Detalle completo en la **sección 12** de `PLAN.md`.
