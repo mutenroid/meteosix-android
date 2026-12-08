@@ -41,7 +41,7 @@ Services, pero F-Droid necesita un repositorio público y metadatos en
 - [ ] Probar modo demo, clave real, ciudades, ajustes y widget.
 - [ ] Actualizar `CHANGELOG.md` y `versionCode`.
 - [x] Repositorio público con licencia GPLv3.
-- [x] Crear el release y el tag `v0.3.1`.
+- [x] Crear el release y el tag `v0.4.0`.
 
 La **clave API de MeteoSix nunca se sube al repositorio**: cada usuario la
 introduce en Ajustes y se guarda cifrada en el dispositivo.

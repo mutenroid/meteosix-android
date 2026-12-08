@@ -1,7 +1,7 @@
 # Traspaso — lee esto primero
 
 Trabajo pendiente en este repo. **Las fases 0–7 están implementadas** y la
-**v0.3.1 está publicada**: release firmada, R8, APK/AAB, widget y traducciones.
+**v0.4.0 está publicada**: release firmada, R8, APK/AAB, widget y traducciones.
 El repositorio es público (GPLv3) y la clave API se introduce a mano en Ajustes.
 
 ## Orden de lectura
