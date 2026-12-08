@@ -56,4 +56,9 @@
     <string name="first_steps_body">MeteoSix necesita unha clave API gratuíta, persoal e ligada ao teu correo. Non vai incluída na app.</string>
     <string name="first_steps_request">Solicitar clave por correo</string>
     <string name="first_steps_where">Cando a recibas, pégaa en Axustes → Clave API.</string>
+
+    <string name="widget_add">Engadir widget á pantalla de inicio</string>
+    <string name="widget_description">Previsión actual e próximas horas</string>
+    <string name="widget_no_data">Abre a app para actualizar</string>
+    <string name="widget_demo">Demo</string>
 </resources>

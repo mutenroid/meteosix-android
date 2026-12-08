@@ -6,8 +6,9 @@ las fases de trabajo.
 
 ## Estado
 
-Plan revisado (v3) y aprobado. **Fase 0 completada** (andamiaje y stack); la
-Fase 1 es el siguiente paso.
+Plan revisado (v3) y aprobado. **Fases 0–6 completadas** (andamiaje, datos,
+pantalla, ciudades, ajustes, emulador y widget); la Fase 7 (release y
+distribución) es el siguiente paso.
 
 El usuario ya dio el visto bueno para empezar. Cada fase sigue siendo una rama
 y una PR; no se mergea ni se etiqueta sin petición explícita.

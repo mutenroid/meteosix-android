@@ -3,9 +3,9 @@
 Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
-> **Estado:** Fase 3/4 (ciudades, ajustes y emulador). El plan de trabajo
-> completo está en [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo,
-> empieza por [`START-HERE.md`](START-HERE.md).
+> **Estado:** Fase 6 (widget). El plan de trabajo completo está en
+> [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo, empieza por
+> [`START-HERE.md`](START-HERE.md).
 
 ## Qué será
 

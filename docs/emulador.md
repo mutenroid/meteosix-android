@@ -24,7 +24,9 @@ AVD `meteosix`. `wait` espera a `sys.boot_completed`. `install` copia el APK de
 ```
 
 Las capturas van a `captures/` (ignorado por git). En `docs/capturas/` hay una
-selección de la Fase 3/4 en modo demostración.
+selección de las fases 3–6 en modo demostración. Para añadir el widget, abre
+Ajustes y pulsa «Añadir widget a la pantalla de inicio»; el lanzador muestra el
+diálogo de confirmación.
 
 ## Notas
 
