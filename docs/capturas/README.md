@@ -13,6 +13,7 @@ demostración**, tomadas durante la Fase 3/4.
 | `widget.png` | Widget 3×2 en la pantalla de inicio |
 | `galego.png` | Interfaz en gallego |
 | `release.png` | APK release firmado, en modo demostración |
+| `error-ajustes.png` | Error de clave con acceso a Ajustes y Ciudades |
 
 Para regenerarlas:
 

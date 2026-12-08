@@ -86,7 +86,7 @@ class MeteoSixClientTest {
         )
 
         val response = runBlocking {
-            client.fetchForecast("secreto", 43.0, -8.0, days = 5)
+            client.fetchForecast("  secreto \n", 43.0, -8.0, days = 5)
         }
         assertEquals(1, response.features?.size)
 

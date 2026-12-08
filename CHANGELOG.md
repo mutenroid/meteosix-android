@@ -4,6 +4,16 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.1.1] - 2026-12-08
+
+### Corregido
+
+- La clave API se recorta antes de guardarla y de enviarla; los espacios o
+  saltos de línea del correo ya no provocan el error 006.
+- Las pantallas de carga, error y vacío mantienen siempre el acceso a
+  **Ajustes** y **Ciudades**, para poder corregir o borrar la clave sin borrar
+  los datos de la app.
+
 ## [0.1.0] - 2026-12-08
 
 ### Añadido
