@@ -3,7 +3,7 @@
 Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
-> **Estado:** v0.1.0 publicada (firma, R8, APK/AAB, widget y traducciones).
+> **Estado:** v0.1.1 publicada (firma, R8, APK/AAB, widget y traducciones).
 > El plan completo está en [`PLAN.md`](PLAN.md). Si vienes a continuar el
 > trabajo, empieza por [`START-HERE.md`](START-HERE.md).
 

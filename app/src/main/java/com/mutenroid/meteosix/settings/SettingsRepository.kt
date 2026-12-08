@@ -53,12 +53,13 @@ class SettingsRepository(
         }
 
     suspend fun setApiKey(value: String?) {
+        val trimmed = value?.trim()
         dataStore.edit { preferences ->
-            if (value.isNullOrBlank()) {
+            if (trimmed.isNullOrBlank()) {
                 preferences.remove(KEY_CIPHER)
                 preferences.remove(KEY_IV)
             } else {
-                val (cipherText, iv) = cipher.encrypt(value)
+                val (cipherText, iv) = cipher.encrypt(trimmed)
                 preferences[KEY_CIPHER] = cipherText
                 preferences[KEY_IV] = iv
             }

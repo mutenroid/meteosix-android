@@ -52,33 +52,37 @@ fun WeatherScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            when (val current = state) {
-                is WeatherUiState.Loading -> LoadingContent()
-                is WeatherUiState.Error -> StateMessage(
-                    title = stringResource(R.string.weather_error),
-                    body = current.message,
-                    action = stringResource(R.string.weather_retry),
-                    onAction = viewModel::refresh,
-                )
+            NavigationRow(
+                onOpenCities = onOpenCities,
+                onOpenSettings = onOpenSettings,
+            )
+            Box(modifier = Modifier.fillMaxSize().weight(1f)) {
+                when (val current = state) {
+                    is WeatherUiState.Loading -> LoadingContent()
+                    is WeatherUiState.Error -> StateMessage(
+                        title = stringResource(R.string.weather_error),
+                        body = current.message,
+                        action = stringResource(R.string.weather_retry),
+                        onAction = viewModel::refresh,
+                    )
 
-                is WeatherUiState.Empty -> StateMessage(
-                    title = stringResource(R.string.weather_empty),
-                    body = "",
-                    action = stringResource(R.string.weather_retry),
-                    onAction = viewModel::refresh,
-                )
+                    is WeatherUiState.Empty -> StateMessage(
+                        title = stringResource(R.string.weather_empty),
+                        body = "",
+                        action = stringResource(R.string.weather_retry),
+                        onAction = viewModel::refresh,
+                    )
 
-                is WeatherUiState.Success -> WeatherContent(
-                    data = current.data,
-                    onRefresh = viewModel::refresh,
-                    onOpenCities = onOpenCities,
-                    onOpenSettings = onOpenSettings,
-                )
+                    is WeatherUiState.Success -> WeatherContent(
+                        data = current.data,
+                        onRefresh = viewModel::refresh,
+                    )
+                }
             }
         }
     }
@@ -88,20 +92,12 @@ fun WeatherScreen(
 private fun WeatherContent(
     data: WeatherData,
     onRefresh: () -> Unit,
-    onOpenCities: () -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            NavigationRow(
-                onOpenCities = onOpenCities,
-                onOpenSettings = onOpenSettings,
-            )
-        }
         item { WeatherHeader(data, onRefresh) }
         item { CurrentWeatherCard(data) }
         item { HourlySection(data) }

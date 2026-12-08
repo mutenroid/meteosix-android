@@ -31,7 +31,7 @@ class MeteoSixClient(
         longitude: Double,
         days: Int = 5,
     ): MeteoSixResponse {
-        requireApiKey(apiKey)
+        val key = normalizedApiKey(apiKey)
 
         val endTime = MeteoSixParser.buildForecastEndTime(days)
         val url = buildUrl(
@@ -43,7 +43,7 @@ class MeteoSixClient(
                 "tz" to MADRID.id,
                 "format" to "application/json",
                 "endTime" to endTime,
-                "API_KEY" to apiKey,
+                "API_KEY" to key,
             ),
         )
         return getJson(url)
@@ -55,7 +55,7 @@ class MeteoSixClient(
         longitude: Double,
         days: Int = 5,
     ): MeteoSixResponse {
-        requireApiKey(apiKey)
+        val key = normalizedApiKey(apiKey)
 
         val endTime = MeteoSixParser.buildForecastEndTime(days)
         val url = buildUrl(
@@ -66,14 +66,14 @@ class MeteoSixClient(
                 "tz" to MADRID.id,
                 "format" to "application/json",
                 "endTime" to endTime,
-                "API_KEY" to apiKey,
+                "API_KEY" to key,
             ),
         )
         return getJson(url)
     }
 
     suspend fun findPlaces(query: String, apiKey: String): List<Place> {
-        requireApiKey(apiKey)
+        val key = normalizedApiKey(apiKey)
 
         val url = buildUrl(
             "findPlaces",
@@ -82,7 +82,7 @@ class MeteoSixClient(
                 "types" to "locality",
                 "lang" to "es",
                 "format" to "application/json",
-                "API_KEY" to apiKey,
+                "API_KEY" to key,
             ),
         )
         val response = getJson(url)
@@ -161,10 +161,12 @@ class MeteoSixClient(
         return builder.build()
     }
 
-    private fun requireApiKey(apiKey: String) {
-        if (apiKey.isBlank()) {
+    private fun normalizedApiKey(apiKey: String): String {
+        val trimmed = apiKey.trim()
+        if (trimmed.isBlank()) {
             throw MeteoSixException("005", "Falta la clave de la API de MeteoSix.")
         }
+        return trimmed
     }
 
     companion object {
