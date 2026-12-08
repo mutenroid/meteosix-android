@@ -122,6 +122,7 @@ private fun WeatherHeader(data: WeatherData, onRefresh: () -> Unit) {
         data.forecast.place.name,
         data.forecast.place.municipality,
     ).ifBlank { stringResource(R.string.app_name) }
+    val updated = updatedLabel(data.updatedAt)
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
@@ -132,7 +133,7 @@ private fun WeatherHeader(data: WeatherData, onRefresh: () -> Unit) {
             Text(
                 text = stringResource(
                     R.string.weather_updated,
-                    ForecastFormat.updated(data.updatedAt),
+                    updated,
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -155,6 +156,17 @@ private fun WeatherHeader(data: WeatherData, onRefresh: () -> Unit) {
         TextButton(onClick = onRefresh) {
             Text(stringResource(R.string.weather_refresh))
         }
+    }
+}
+
+@Composable
+private fun updatedLabel(epochMillis: Long): String {
+    val minutes = ((System.currentTimeMillis() - epochMillis).coerceAtLeast(0L) / 60_000L).toInt()
+    return when {
+        minutes < 1 -> stringResource(R.string.updated_now)
+        minutes < 60 -> stringResource(R.string.updated_minutes, minutes)
+        minutes < 1_440 -> stringResource(R.string.updated_hours, minutes / 60)
+        else -> stringResource(R.string.updated_more_than_day)
     }
 }
 
@@ -196,7 +208,7 @@ private fun CurrentWeatherCard(data: WeatherData) {
                         style = MaterialTheme.typography.displayLarge,
                     )
                     Text(
-                        text = SkyCatalog.label(current.sky),
+                        text = stringResource(skyLabelRes(current.sky)),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
@@ -361,7 +373,11 @@ private fun DailyRow(day: DayForecast) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = ForecastFormat.dayLabel(day.epochSeconds),
+            text = ForecastFormat.dayLabel(
+                day.epochSeconds,
+                todayLabel = stringResource(R.string.today),
+                tomorrowLabel = stringResource(R.string.tomorrow),
+            ),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.weight(1f),
         )
@@ -397,7 +413,7 @@ private fun WeatherIcon(
         painter = painterResource(
             weatherIcon(SkyCatalog.iconName(state, isNight)),
         ),
-        contentDescription = SkyCatalog.label(state),
+        contentDescription = stringResource(skyLabelRes(state)),
         modifier = modifier,
         tint = MaterialTheme.colorScheme.primary,
     )

@@ -11,6 +11,8 @@ demostración**, tomadas durante la Fase 3/4.
 | `ciudades.png` | Ciudades en modo demostración |
 | `ajustes.png` | Ajustes, clave API y sliders |
 | `widget.png` | Widget 3×2 en la pantalla de inicio |
+| `galego.png` | Interfaz en gallego |
+| `release.png` | APK release firmado, en modo demostración |
 
 Para regenerarlas:
 

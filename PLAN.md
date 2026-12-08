@@ -760,15 +760,11 @@ Si `/dev/kvm` no es accesible, el emulador irá por software (muy lento) o no
 arrancará. El usuario debe añadirse al grupo `kvm` y reiniciar sesión. **En el
 equipo de origen no hizo falta** porque el dispositivo está en modo 0666.
 
-### 12.6. Empezar la Fase 7
+### 12.6. Publicar
 
-Las fases 0–6 ya están completadas en este repo. Para continuar:
-
-```sh
-git checkout -b feature/fase-7-release
-```
-
-Y seguir la Fase 7 de la sección 7.
+Las fases 0–7 ya están implementadas. El release está firmado en local, pero
+no se ha creado ningún tag ni release. Antes de publicar hay que decidir la
+visibilidad del repositorio (ahora privado); ver `docs/distribucion.md`.
 
 ### 12.7. Reglas que no cambian
 

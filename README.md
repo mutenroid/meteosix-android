@@ -3,9 +3,9 @@
 Aplicación Android con la previsión oficial de MeteoGalicia (MeteoSix),
 equivalente al widget de GNOME Shell del mismo nombre.
 
-> **Estado:** Fase 6 (widget). El plan de trabajo completo está en
-> [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo, empieza por
-> [`START-HERE.md`](START-HERE.md).
+> **Estado:** release preparada (firma, R8, APK/AAB y traducciones). El plan
+> completo está en [`PLAN.md`](PLAN.md). Si vienes a continuar el trabajo,
+> empieza por [`START-HERE.md`](START-HERE.md).
 
 ## Qué será
 
@@ -60,6 +60,10 @@ El APK se distribuye por **GitHub Releases**. Descarga el último APK y ábrelo 
 el móvil; tendrás que permitir "instalar apps desconocidas". Para actualizaciones
 automáticas puedes usar [Obtainium](https://github.com/ImranR98/Obtainium)
 apuntando a este repositorio.
+
+> **Nota:** el repositorio es privado. Para que cualquiera pueda descargar el
+> APK o usar Obtainium hay que hacerlo público (GPLv3) o compartir el APK por
+> otro canal. Ver [`docs/distribucion.md`](docs/distribucion.md).
 
 > La app no está en Google Play. Play Protect puede mostrar un aviso al
 > instalarla; es normal al instalar software fuera de la tienda.

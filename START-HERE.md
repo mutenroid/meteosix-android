@@ -1,8 +1,8 @@
 # Traspaso — lee esto primero
 
-Trabajo pendiente en este repo. **Las fases 0–6 están completadas**: andamiaje,
-datos, pantalla, ciudades, ajustes, emulador y widget. El siguiente paso es la
-Fase 7 (release y distribución).
+Trabajo pendiente en este repo. **Las fases 0–7 están implementadas**: release
+firmada, R8, APK/AAB, widget y traducciones. Falta **decidir la visibilidad del
+repositorio** y publicar el release; no hay tag ni release todavía.
 
 ## Orden de lectura
 
@@ -36,8 +36,8 @@ cd ~/dev/meteosix-weather && git checkout v1.2.0
 podman --version
 podman run --rm docker.io/library/eclipse-temurin:21-jdk java -version   # OpenJDK 21
 
-# 5. Empezar la Fase 7
-cd ~/dev/meteosix-android && git checkout -b feature/fase-7-release
+# 5. Publicar (requiere decisión del usuario)
+# El repo es privado; ver docs/distribucion.md antes de crear el release.
 ```
 
 Detalle completo en la **sección 12** de `PLAN.md`.

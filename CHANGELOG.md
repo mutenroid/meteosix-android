@@ -17,6 +17,8 @@ usa versionado semántico.
 - Emulador Android 36 en Podman con capturas y comandos de interacción.
 - Widget 3×2 con el tiempo actual y las próximas horas, con botón para
   añadirlo desde Ajustes.
+- Firma de release con Keystore, R8, APK y AAB; traducción completa de la
+  interfaz al gallego.
 
 ## [0.1.0] - 2026-12-08
 
