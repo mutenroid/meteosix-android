@@ -21,6 +21,7 @@ data class AppSettings(
     val forecastDays: Int = 4,
     val refreshMinutes: Int = 30,
     val followLocation: Boolean = false,
+    val themeMode: String = "system",
     val activeIndex: Int = MAIN_LOCATION,
     val cities: List<SavedLocation> = emptyList(),
 )
@@ -47,6 +48,7 @@ class SettingsRepository(
                 forecastDays = (preferences[KEY_DAYS] ?: 4).coerceIn(1, 7),
                 refreshMinutes = (preferences[KEY_REFRESH] ?: 30).coerceIn(15, 240),
                 followLocation = preferences[KEY_FOLLOW] ?: false,
+                themeMode = preferences[KEY_THEME] ?: "system",
                 activeIndex = preferences[KEY_ACTIVE] ?: MAIN_LOCATION,
                 cities = decodeCities(preferences[KEY_CITIES]),
             )
@@ -80,6 +82,14 @@ class SettingsRepository(
 
     suspend fun setFollowLocation(enabled: Boolean) {
         dataStore.edit { it[KEY_FOLLOW] = enabled }
+    }
+
+    suspend fun setThemeMode(mode: String) {
+        val normalized = when (mode) {
+            "light", "dark" -> mode
+            else -> "system"
+        }
+        dataStore.edit { it[KEY_THEME] = normalized }
     }
 
     suspend fun setActiveCity(index: Int) {
@@ -145,6 +155,7 @@ class SettingsRepository(
         val KEY_DAYS = intPreferencesKey("forecast_days")
         val KEY_REFRESH = intPreferencesKey("refresh_minutes")
         val KEY_FOLLOW = booleanPreferencesKey("follow_location")
+        val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_ACTIVE = intPreferencesKey("active_city")
         val KEY_CITIES = stringPreferencesKey("saved_cities")
     }

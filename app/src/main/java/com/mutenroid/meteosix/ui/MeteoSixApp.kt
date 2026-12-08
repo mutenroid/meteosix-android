@@ -1,9 +1,12 @@
 package com.mutenroid.meteosix.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -22,6 +25,14 @@ fun MeteoSixApp() {
         AppViewModelFactory(app.container)
     }
     val weatherViewModel: WeatherViewModel = viewModel(factory = factory)
+    val settings by app.container.settings.settings.collectAsStateWithLifecycle(
+        initialValue = null,
+    )
+    val darkTheme = when (settings?.themeMode) {
+        "light" -> false
+        "dark" -> true
+        else -> isSystemInDarkTheme()
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     DisposableEffect(lifecycleOwner) {
@@ -34,7 +45,7 @@ fun MeteoSixApp() {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    MeteoSixTheme {
+    MeteoSixTheme(darkTheme = darkTheme) {
         val navController = rememberNavController()
 
         NavHost(

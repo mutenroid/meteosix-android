@@ -114,6 +114,12 @@ class SettingsViewModel(
         }
     }
 
+    fun setThemeMode(mode: String) {
+        viewModelScope.launch {
+            container.settings.setThemeMode(mode)
+        }
+    }
+
     fun hasLocationPermission(): Boolean = container.location.hasPermission()
 
     fun clearNotice() {

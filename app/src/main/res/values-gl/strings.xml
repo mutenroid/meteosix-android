@@ -7,7 +7,6 @@
     <string name="weather_updated">Actualizado ás %1$s</string>
     <string name="weather_refresh">Actualizar</string>
     <string name="weather_demo">Modo demostración</string>
-    <string name="weather_offline">Datos gardados</string>
     <string name="weather_next_hours">Próximas horas</string>
     <string name="weather_next_days">Próximos días</string>
     <string name="weather_wind">Vento</string>
@@ -100,4 +99,8 @@
     <string name="settings_key_deleted">Clave borrada. Modo demostración activado.</string>
     <string name="first_steps_email_subject">Solicitude de clave API MeteoSix</string>
     <string name="first_steps_email_body">Buenos días:\n\nSolicito la provisión de una clave de usuario para la API MeteoSIX.\nLa utilizaría en una aplicacion nativa de Android y sin ánimo de lucro, que consulta la previsión por concello y muestra la prevision del tiempo.\nLa clave quedaría asociada a mi correo y no se publicaría ni se compartiría.\n\nGracias de antemano\n\nUn saludo</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
 </resources>

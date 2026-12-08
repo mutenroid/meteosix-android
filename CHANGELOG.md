@@ -4,6 +4,22 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.4.0] - 2026-12-08
+
+### Añadido
+
+- Hora de actualización junto al botón de refresco del widget.
+- El widget vuelve solo a la franja horaria actual tras 5 minutos sin uso.
+- Marcador `+1d` en las horas del día siguiente del widget.
+- Animación bloqueante mientras se consultan datos.
+- Selector de tema: sistema, claro u oscuro.
+- Botón de refresco con icono en la pantalla principal.
+
+### Corregido
+
+- Se elimina la etiqueta "Datos guardados".
+- Botones del widget con áreas táctiles más grandes y sin aumentar la altura.
+
 ## [0.3.1] - 2026-12-08
 
 ### Corregido

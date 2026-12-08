@@ -16,6 +16,7 @@ demostración**, tomadas durante la Fase 3/4.
 | `error-ajustes.png` | Error de clave con acceso a Ajustes y Ciudades |
 | `ajustes-clave.png` | Clave visible y validación |
 | `clave-invalida.png` | Resultado de una clave no válida |
+| `ajustes-tema.png` | Selector de tema en modo oscuro |
 
 Para regenerarlas:
 

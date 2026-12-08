@@ -1,6 +1,7 @@
 package com.mutenroid.meteosix.widget
 
 import android.content.Context
+import android.content.Intent
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
@@ -8,6 +9,7 @@ import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import com.mutenroid.meteosix.MainActivity
 import com.mutenroid.meteosix.MeteoSixApplication
 import com.mutenroid.meteosix.work.RefreshScheduler
 import kotlinx.coroutines.flow.first
@@ -52,6 +54,20 @@ class NextHourPageAction : ActionCallback {
     }
 }
 
+class OpenAppAction : ActionCallback {
+    override suspend fun onAction(
+        context: Context,
+        glanceId: GlanceId,
+        parameters: ActionParameters,
+    ) {
+        WidgetHourResetScheduler.schedule(context)
+        context.startActivity(
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
+
 class RefreshWidgetAction : ActionCallback {
     override suspend fun onAction(
         context: Context,
@@ -59,6 +75,7 @@ class RefreshWidgetAction : ActionCallback {
         parameters: ActionParameters,
     ) {
         RefreshScheduler.refreshNow(context)
+        WidgetHourResetScheduler.schedule(context)
         WeatherWidget().updateAll(context)
     }
 }
@@ -88,6 +105,7 @@ private suspend fun switchCity(
     }
     app.container.settings.setFollowLocation(false)
     app.container.settings.setActiveCity(next)
+    WidgetHourResetScheduler.schedule(context)
     WeatherWidget().update(context, glanceId)
 }
 
@@ -101,5 +119,6 @@ private suspend fun updateHourPage(
         preferences[HOUR_PAGE_KEY] =
             (current + delta).coerceIn(0, MAX_HOUR_PAGES - 1)
     }
+    WidgetHourResetScheduler.schedule(context)
     WeatherWidget().update(context, glanceId)
 }
