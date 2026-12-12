@@ -4,6 +4,29 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.5.0] - 2026-12-12
+
+### Añadido
+
+- Menú lateral con las ubicaciones guardadas, gestión de ubicaciones y Ajustes.
+- La barra superior muestra el nombre de la app y el botón de menú.
+- La franja de próximas horas se desplaza horizontalmente con swipe en la app.
+- Al tocar la franja de horas del widget se pasa a la siguiente página.
+
+### Cambiado
+
+- "Ciudades" pasa a llamarse "Ubicaciones" en toda la app.
+- La hora de actualización se muestra como `22:57h`, junto al botón de refresco.
+- Al abrir la app se usan los datos cacheados; solo se consulta la API si no hay
+  caché para la ubicación activa.
+- Se eliminan las flechas izquierda/derecha de la franja horaria del widget.
+
+### Corregido
+
+- Solo se muestra un indicador de carga; la capa bloqueante prevalece.
+- En próximos días se muestra primero la temperatura máxima y después la mínima.
+- El botón de actualizar del widget vuelve a estar sin fondo.
+
 ## [0.4.0] - 2026-12-08
 
 ### Añadido

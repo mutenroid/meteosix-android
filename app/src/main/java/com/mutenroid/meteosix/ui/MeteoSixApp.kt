@@ -55,6 +55,9 @@ fun MeteoSixApp() {
             composable("weather") {
                 WeatherScreen(
                     viewModel = weatherViewModel,
+                    locations = settings?.cities.orEmpty(),
+                    activeIndex = settings?.activeIndex ?: -1,
+                    followLocation = settings?.followLocation == true,
                     onOpenCities = { navController.navigate("cities") },
                     onOpenSettings = { navController.navigate("settings") },
                 )

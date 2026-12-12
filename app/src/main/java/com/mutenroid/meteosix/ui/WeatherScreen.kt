@@ -1,5 +1,6 @@
 package com.mutenroid.meteosix.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,24 +18,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,67 +62,203 @@ import com.mutenroid.meteosix.domain.ForecastPoint
 import com.mutenroid.meteosix.domain.MADRID
 import com.mutenroid.meteosix.domain.SkyCatalog
 import com.mutenroid.meteosix.domain.SolarDay
+import com.mutenroid.meteosix.location.SavedLocation
 import com.mutenroid.meteosix.location.formatPlace
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WeatherScreen(
     viewModel: WeatherViewModel,
+    locations: List<SavedLocation>,
+    activeIndex: Int,
+    followLocation: Boolean,
     onOpenCities: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val blocking = state is WeatherUiState.Loading || refreshing
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    BackHandler(enabled = drawerState.isOpen) {
+        scope.launch { drawerState.close() }
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = !blocking,
+        drawerContent = {
+            ModalDrawerSheet {
+                LocationsDrawer(
+                    locations = locations,
+                    activeIndex = if (followLocation) -1 else activeIndex,
+                    onSelect = { index ->
+                        scope.launch { drawerState.close() }
+                        viewModel.selectCity(index)
+                    },
+                    onManageLocations = {
+                        scope.launch { drawerState.close() }
+                        onOpenCities()
+                    },
+                    onOpenSettings = {
+                        scope.launch { drawerState.close() }
+                        onOpenSettings()
+                    },
+                )
+            }
+        },
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            NavigationRow(
-                onOpenCities = onOpenCities,
-                onOpenSettings = onOpenSettings,
-            )
-            Box(modifier = Modifier.fillMaxSize().weight(1f)) {
-                when (val current = state) {
-                    is WeatherUiState.Loading -> LoadingContent()
-                    is WeatherUiState.Error -> StateMessage(
-                        title = stringResource(R.string.weather_error),
-                        body = current.message,
-                        action = stringResource(R.string.weather_retry),
-                        onAction = viewModel::refresh,
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                topBar = {
+                    TopAppBar(
+                        title = { Text(stringResource(R.string.app_name)) },
+                        navigationIcon = {
+                            IconButton(
+                                onClick = { scope.launch { drawerState.open() } },
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_menu),
+                                    contentDescription = stringResource(R.string.nav_menu),
+                                )
+                            }
+                        },
                     )
-
-                    is WeatherUiState.Empty -> StateMessage(
-                        title = stringResource(R.string.weather_empty),
-                        body = "",
-                        action = stringResource(R.string.weather_retry),
-                        onAction = viewModel::refresh,
-                    )
-
-                    is WeatherUiState.Success -> Crossfade(
-                        targetState = current.data,
-                        animationSpec = tween(durationMillis = 250),
-                        label = "weather",
-                    ) { data ->
-                        WeatherContent(
-                            data = data,
-                            isRefreshing = refreshing,
-                            onRefresh = viewModel::refresh,
-                            onSelectCity = viewModel::selectCity,
+                },
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    when (val current = state) {
+                        is WeatherUiState.Loading -> Unit
+                        is WeatherUiState.Error -> StateMessage(
+                            title = stringResource(R.string.weather_error),
+                            body = current.message,
+                            action = stringResource(R.string.weather_retry),
+                            onAction = viewModel::refresh,
                         )
+
+                        is WeatherUiState.Empty -> StateMessage(
+                            title = stringResource(R.string.weather_empty),
+                            body = "",
+                            action = stringResource(R.string.weather_retry),
+                            onAction = viewModel::refresh,
+                        )
+
+                        is WeatherUiState.Success -> Crossfade(
+                            targetState = current.data,
+                            animationSpec = tween(durationMillis = 250),
+                            label = "weather",
+                        ) { data ->
+                            WeatherContent(
+                                data = data,
+                                onRefresh = viewModel::refresh,
+                                onSelectCity = viewModel::selectCity,
+                            )
+                        }
                     }
                 }
             }
+            if (blocking) {
+                BlockingLoadingOverlay()
+            }
         }
-        if (state is WeatherUiState.Loading || refreshing) {
-            BlockingLoadingOverlay()
+    }
+}
+
+@Composable
+private fun LocationsDrawer(
+    locations: List<SavedLocation>,
+    activeIndex: Int,
+    onSelect: (Int) -> Unit,
+    onManageLocations: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .padding(vertical = 12.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.nav_locations),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
+        )
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            if (locations.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.cities_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 28.dp),
+                    )
+                }
+            } else {
+                itemsIndexed(locations) { index, location ->
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                text = formatPlace(
+                                    location.name,
+                                    location.municipality,
+                                ),
+                            )
+                        },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_place),
+                                contentDescription = null,
+                            )
+                        },
+                        selected = index == activeIndex,
+                        onClick = { onSelect(index) },
+                        modifier = Modifier.padding(
+                            NavigationDrawerItemDefaults.ItemPadding,
+                        ),
+                    )
+                }
+            }
+            item {
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.cities_manage)) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_edit_location),
+                            contentDescription = null,
+                        )
+                    },
+                    selected = false,
+                    onClick = onManageLocations,
+                    modifier = Modifier.padding(
+                        NavigationDrawerItemDefaults.ItemPadding,
+                    ),
+                )
+            }
         }
-        }
+        HorizontalDivider()
+        NavigationDrawerItem(
+            label = { Text(stringResource(R.string.settings_title)) },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_settings),
+                    contentDescription = null,
+                )
+            },
+            selected = false,
+            onClick = onOpenSettings,
+            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+        )
     }
 }
 
@@ -120,7 +266,6 @@ fun WeatherScreen(
 @Composable
 private fun WeatherContent(
     data: WeatherData,
-    isRefreshing: Boolean,
     onRefresh: () -> Unit,
     onSelectCity: (Int) -> Unit,
 ) {
@@ -128,7 +273,9 @@ private fun WeatherContent(
     var dragAmount by remember { mutableFloatStateOf(0f) }
 
     PullToRefreshBox(
-        isRefreshing = isRefreshing,
+        // El indicador de pull-to-refresh se oculta: durante la carga manda
+        // la capa bloqueante, que ya muestra un único spinner.
+        isRefreshing = false,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
     ) {
@@ -207,16 +354,17 @@ private fun WeatherHeader(
         }
     }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
-            text = stringResource(
-                R.string.weather_updated,
-                updatedLabel(data.updatedAt),
-            ),
-            style = MaterialTheme.typography.bodySmall,
+            text = updatedLabel(data.updatedAt),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
         )
+        Spacer(modifier = Modifier.width(4.dp))
         IconButton(onClick = onRefresh) {
             Icon(
                 painter = painterResource(R.drawable.ic_refresh),
@@ -256,30 +404,15 @@ private fun nextCityIndex(data: WeatherData): Int {
     return if (current !in 0 until size) 0 else (current + 1) % size
 }
 
-@Composable
 private fun updatedLabel(epochMillis: Long): String {
     val dateTime = Instant.ofEpochMilli(epochMillis).atZone(MADRID)
     val today = ZonedDateTime.now(MADRID).toLocalDate()
-    val pattern = if (dateTime.toLocalDate() == today) "HH:mm" else "dd/MM HH:mm"
-    return dateTime.format(DateTimeFormatter.ofPattern(pattern))
-}
-
-@Composable
-private fun NavigationRow(
-    onOpenCities: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        TextButton(onClick = onOpenCities) {
-            Text(stringResource(R.string.weather_cities))
-        }
-        TextButton(onClick = onOpenSettings) {
-            Text(stringResource(R.string.weather_settings))
-        }
+    val pattern = if (dateTime.toLocalDate() == today) {
+        "HH:mm'h'"
+    } else {
+        "dd/MM HH:mm'h'"
     }
+    return dateTime.format(DateTimeFormatter.ofPattern(pattern))
 }
 
 @Composable
@@ -361,49 +494,24 @@ private fun Detail(label: String, value: String, modifier: Modifier = Modifier) 
 
 @Composable
 private fun HourlySection(data: WeatherData) {
-    var page by rememberSaveable { mutableStateOf(0) }
-    val pages = ((data.forecast.hours.size + 7) / 8).coerceAtLeast(1)
-    val safePage = page.coerceIn(0, pages - 1)
-
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.weather_next_hours),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(
-                onClick = { page = (safePage - 1).coerceAtLeast(0) },
-                enabled = safePage > 0,
-            ) {
-                Text("‹")
-            }
-            Text(
-                text = "${safePage + 1}/$pages",
-                style = MaterialTheme.typography.labelMedium,
-            )
-            TextButton(
-                onClick = { page = (safePage + 1).coerceAtMost(pages - 1) },
-                enabled = safePage < pages - 1,
-            ) {
-                Text("›")
-            }
-        }
+        Text(
+            text = stringResource(R.string.weather_next_hours),
+            style = MaterialTheme.typography.titleMedium,
+        )
 
-        Row(
+        LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 2.dp),
         ) {
-            data.forecast.hours
-                .drop(safePage * 8)
-                .take(8)
-                .forEach { point ->
-                    HourItem(
-                        point = point,
-                        solar = data.solar,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+            items(data.forecast.hours) { point ->
+                HourItem(
+                    point = point,
+                    solar = data.solar,
+                    modifier = Modifier.width(52.dp),
+                )
+            }
         }
     }
 }
@@ -488,8 +596,8 @@ private fun DailyRow(day: DayForecast) {
             modifier = Modifier.width(76.dp),
         )
         Text(
-            text = "${ForecastFormat.temperature(day.temperatureMin)} / " +
-                ForecastFormat.temperature(day.temperatureMax),
+            text = "${ForecastFormat.temperature(day.temperatureMax)} / " +
+                ForecastFormat.temperature(day.temperatureMin),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.End,
             modifier = Modifier.width(84.dp),
@@ -511,24 +619,6 @@ private fun WeatherIcon(
         modifier = modifier,
         tint = MaterialTheme.colorScheme.primary,
     )
-}
-
-@Composable
-private fun LoadingContent() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.weather_loading),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
 }
 
 @Composable

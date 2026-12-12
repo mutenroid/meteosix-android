@@ -34,23 +34,13 @@ class NextCityAction : ActionCallback {
     }
 }
 
-class PreviousHourPageAction : ActionCallback {
-    override suspend fun onAction(
-        context: Context,
-        glanceId: GlanceId,
-        parameters: ActionParameters,
-    ) {
-        updateHourPage(context, glanceId, -1)
-    }
-}
-
 class NextHourPageAction : ActionCallback {
     override suspend fun onAction(
         context: Context,
         glanceId: GlanceId,
         parameters: ActionParameters,
     ) {
-        updateHourPage(context, glanceId, 1)
+        nextHourPage(context, glanceId)
     }
 }
 
@@ -109,15 +99,14 @@ private suspend fun switchCity(
     WeatherWidget().update(context, glanceId)
 }
 
-private suspend fun updateHourPage(
+private suspend fun nextHourPage(
     context: Context,
     glanceId: GlanceId,
-    delta: Int,
 ) {
     updateAppWidgetState(context, glanceId) { preferences ->
+        val pages = (preferences[HOUR_PAGES_KEY] ?: 1).coerceAtLeast(1)
         val current = preferences[HOUR_PAGE_KEY] ?: 0
-        preferences[HOUR_PAGE_KEY] =
-            (current + delta).coerceIn(0, MAX_HOUR_PAGES - 1)
+        preferences[HOUR_PAGE_KEY] = (current + 1) % pages
     }
     WidgetHourResetScheduler.schedule(context)
     WeatherWidget().update(context, glanceId)
