@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.mutenroid.meteosix.data.MeteoSixException
 import com.mutenroid.meteosix.di.AppContainer
 import com.mutenroid.meteosix.domain.Place
+import com.mutenroid.meteosix.location.DEFAULT_LOCATION
 import com.mutenroid.meteosix.location.SavedLocation
+import com.mutenroid.meteosix.location.matchesLocationName
+import com.mutenroid.meteosix.location.normalizeSearchText
 import com.mutenroid.meteosix.location.placeQueryVariants
+import com.mutenroid.meteosix.settings.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -72,33 +76,69 @@ class CitiesViewModel(
     }
 
     fun search() {
-        val current = settings.value ?: return
+        val current = settings.value ?: AppSettings()
+        val queryText = query.value.trim()
+        if (queryText.isBlank()) return
         val key = current.apiKey
-        if (current.demoMode || key.isNullOrBlank()) {
-            notice.value = Notice(
-                "Configura la clave API en Ajustes para buscar ubicaciones.",
-                isError = true,
-            )
+
+        // Sin clave no hay API, pero A Coruña siempre se puede añadir porque es
+        // la ubicación por defecto y no necesita búsqueda remota.
+        if (key.isNullOrBlank()) {
+            val fallback = defaultPlace(queryText)
+            if (fallback != null) {
+                results.value = listOf(fallback)
+                notice.value = Notice("Modo demostración: puedes añadir A Coruña.")
+            } else {
+                results.value = emptyList()
+                notice.value = Notice(
+                    "Configura la clave API en Ajustes para buscar ubicaciones.",
+                    isError = true,
+                )
+            }
             return
         }
-        if (query.value.isBlank()) return
 
         viewModelScope.launch {
             searching.value = true
             results.value = emptyList()
             notice.value = null
             try {
-                results.value = findPlaces(query.value, key)
-                if (results.value.isEmpty()) {
-                    notice.value = Notice("No se encontraron ubicaciones.")
+                val found = findPlaces(queryText, key).toMutableList()
+                val defaultName = normalizeSearchText(DEFAULT_LOCATION.name)
+                if (matchesLocationName(DEFAULT_LOCATION, queryText) &&
+                    found.none { normalizeSearchText(it.name.orEmpty()) == defaultName }
+                ) {
+                    found.add(0, defaultPlace())
+                }
+                results.value = found
+                notice.value = if (found.isEmpty()) {
+                    Notice("No se encontraron ubicaciones.")
+                } else {
+                    null
                 }
             } catch (error: MeteoSixException) {
-                notice.value = Notice(messageFor(error), isError = true)
+                val fallback = defaultPlace(queryText)
+                if (fallback != null) {
+                    results.value = listOf(fallback)
+                    notice.value = Notice(
+                        "No se pudo buscar con la API. Puedes añadir A Coruña.",
+                    )
+                } else {
+                    notice.value = Notice(messageFor(error), isError = true)
+                }
             } catch (_: Exception) {
-                notice.value = Notice(
-                    "No se pudo buscar. Revisa la conexión.",
-                    isError = true,
-                )
+                val fallback = defaultPlace(queryText)
+                if (fallback != null) {
+                    results.value = listOf(fallback)
+                    notice.value = Notice(
+                        "No se pudo buscar con la API. Puedes añadir A Coruña.",
+                    )
+                } else {
+                    notice.value = Notice(
+                        "No se pudo buscar. Revisa la conexión.",
+                        isError = true,
+                    )
+                }
             } finally {
                 searching.value = false
             }
@@ -150,6 +190,18 @@ class CitiesViewModel(
         }
         return emptyList()
     }
+
+    private fun defaultPlace(query: String): Place? =
+        if (matchesLocationName(DEFAULT_LOCATION, query)) defaultPlace() else null
+
+    private fun defaultPlace(): Place = Place(
+        id = null,
+        name = DEFAULT_LOCATION.name,
+        municipality = DEFAULT_LOCATION.municipality,
+        province = null,
+        latitude = DEFAULT_LOCATION.latitude,
+        longitude = DEFAULT_LOCATION.longitude,
+    )
 
     private fun messageFor(error: MeteoSixException): String = when (error.code) {
         "005", "006" -> "La clave API no es válida."

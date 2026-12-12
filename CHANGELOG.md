@@ -4,6 +4,14 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.5.2] - 2026-12-12
+
+### Corregido
+
+- A Coruña se puede buscar y añadir siempre: en modo demostración, sin clave
+  o cuando la API no la devuelve.
+- La búsqueda usa la clave configurada aunque el modo demostración esté activo.
+
 ## [0.5.1] - 2026-12-12
 
 ### Añadido
