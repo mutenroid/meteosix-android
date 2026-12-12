@@ -6,6 +6,7 @@ import com.mutenroid.meteosix.data.MeteoSixException
 import com.mutenroid.meteosix.di.AppContainer
 import com.mutenroid.meteosix.domain.Place
 import com.mutenroid.meteosix.location.SavedLocation
+import com.mutenroid.meteosix.location.placeQueryVariants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -87,7 +88,7 @@ class CitiesViewModel(
             results.value = emptyList()
             notice.value = null
             try {
-                results.value = container.client.findPlaces(query.value, key)
+                results.value = findPlaces(query.value, key)
                 if (results.value.isEmpty()) {
                     notice.value = Notice("No se encontraron ubicaciones.")
                 }
@@ -140,6 +141,14 @@ class CitiesViewModel(
         viewModelScope.launch {
             container.settings.removeCity(index)
         }
+    }
+
+    private suspend fun findPlaces(query: String, key: String): List<Place> {
+        for (variant in placeQueryVariants(query)) {
+            val results = container.client.findPlaces(variant, key)
+            if (results.isNotEmpty()) return results
+        }
+        return emptyList()
     }
 
     private fun messageFor(error: MeteoSixException): String = when (error.code) {

@@ -1,6 +1,7 @@
 package com.mutenroid.meteosix.location
 
 import java.text.Collator
+import java.text.Normalizer
 import java.util.Locale
 
 private val lowercaseWords = setOf("de", "do", "da", "dos", "das", "del", "e", "y")
@@ -50,3 +51,34 @@ fun formatPlace(name: String?, municipality: String?): String {
 
 fun locationKey(latitude: Double, longitude: Double): String =
     String.format(Locale.ROOT, "%.5f,%.5f", latitude, longitude)
+
+private val ARTICLES = listOf("A", "O", "As", "Os", "El", "La", "Los", "Las")
+
+/**
+ * Variantes para la búsqueda de MeteoSix. La API busca por nombre de la
+ * entidad de población, así que «Coruña» puede no coincidir con
+ * «A Coruña». Se prueban el texto tal cual, con el artículo que falta y sin
+ * acentos, en ese orden y sin duplicados.
+ */
+fun placeQueryVariants(query: String): List<String> {
+    val text = query.trim()
+    if (text.isBlank()) return emptyList()
+
+    val variants = linkedSetOf(text)
+    val article = ARTICLES.firstOrNull {
+        text.startsWith("$it ", ignoreCase = true)
+    }
+    if (article != null) {
+        variants += text.substring(article.length).trim()
+    } else {
+        ARTICLES.take(4).forEach { variants += "$it $text" }
+    }
+
+    val withoutAccents = Normalizer.normalize(text, Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "")
+    if (withoutAccents != text) {
+        variants += withoutAccents
+    }
+
+    return variants.toList()
+}
