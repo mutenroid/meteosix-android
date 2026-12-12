@@ -80,6 +80,14 @@ class WeatherWidget : GlanceAppWidget() {
                 it[WIDGET_CITY_KEY] = defaultIndex
             }
         }
+        val hourPages = bundle?.cities
+            ?.maxOfOrNull { ceil(it.hours.size / HOURS_PER_PAGE.toDouble()).toInt() }
+            ?.coerceAtLeast(1) ?: 1
+        if (bundle != null && preferences[HOUR_PAGES_KEY] != hourPages) {
+            updateAppWidgetState(context, id) {
+                it[HOUR_PAGES_KEY] = hourPages
+            }
+        }
 
         provideContent {
             val state = currentState<Preferences>()
@@ -254,7 +262,7 @@ private fun Forecast.toWidgetData(
         pressure = ForecastFormat.pressure(current.pressure),
         updated = Instant.ofEpochMilli(updatedAt)
             .atZone(MADRID)
-            .format(DateTimeFormatter.ofPattern("HH:mm")),
+            .format(DateTimeFormatter.ofPattern("HH:mm'h'")),
     )
 }
 
@@ -332,7 +340,7 @@ private fun WeatherWidgetContent(
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                WidgetArrow("↻", size = 28.dp) {
+                WidgetArrow("↻", size = 28.dp, background = false) {
                     actionRunCallback<RefreshWidgetAction>()
                 }
                 Text(
@@ -368,54 +376,46 @@ private fun WeatherWidgetContent(
             .take(HOURS_PER_PAGE)
 
         Row(
-            modifier = GlanceModifier.fillMaxWidth(),
+            modifier = GlanceModifier
+                .fillMaxWidth()
+                // Los widgets no admiten swipe horizontal: al tocar la franja
+                // se pasa a la siguiente página de horas.
+                .clickable(actionRunCallback<NextHourPageAction>()),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (hourPages > 1) {
-                WidgetArrow("‹", size = 24.dp) {
-                    actionRunCallback<PreviousHourPageAction>()
-                }
-            }
-            Row(modifier = GlanceModifier.defaultWeight()) {
-                visibleHours.forEach { hour ->
-                    Column(
-                        modifier = GlanceModifier.defaultWeight(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
+            visibleHours.forEach { hour ->
+                Column(
+                    modifier = GlanceModifier.defaultWeight(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = hour.time,
+                        style = TextStyle(
+                            color = ColorProvider(FOREGROUND_SECONDARY),
+                            fontSize = 12.sp,
+                        ),
+                    )
+                    Image(
+                        provider = ImageProvider(hour.iconRes),
+                        contentDescription = null,
+                        modifier = GlanceModifier.size(24.dp),
+                    )
+                    Text(
+                        text = hour.temperature,
+                        style = TextStyle(
+                            color = ColorProvider(FOREGROUND),
+                            fontSize = 12.sp,
+                        ),
+                    )
+                    if (hour.tomorrow) {
                         Text(
-                            text = hour.time,
+                            text = labels.tomorrow,
                             style = TextStyle(
                                 color = ColorProvider(FOREGROUND_SECONDARY),
-                                fontSize = 12.sp,
+                                fontSize = 7.sp,
                             ),
                         )
-                        Image(
-                            provider = ImageProvider(hour.iconRes),
-                            contentDescription = null,
-                            modifier = GlanceModifier.size(24.dp),
-                        )
-                        Text(
-                            text = hour.temperature,
-                            style = TextStyle(
-                                color = ColorProvider(FOREGROUND),
-                                fontSize = 12.sp,
-                            ),
-                        )
-                        if (hour.tomorrow) {
-                            Text(
-                                text = labels.tomorrow,
-                                style = TextStyle(
-                                    color = ColorProvider(FOREGROUND_SECONDARY),
-                                    fontSize = 7.sp,
-                                ),
-                            )
-                        }
                     }
-                }
-            }
-            if (hourPages > 1) {
-                WidgetArrow("›", size = 24.dp) {
-                    actionRunCallback<NextHourPageAction>()
                 }
             }
         }
@@ -449,14 +449,16 @@ private fun WidgetDetail(value: String, label: String, modifier: GlanceModifier)
 private fun WidgetArrow(
     text: String,
     size: Dp = 24.dp,
+    background: Boolean = true,
     action: () -> androidx.glance.action.Action,
 ) {
+    val modifier = GlanceModifier
+        .size(size)
+        .let { if (background) it.background(ColorProvider(ARROW_BACKGROUND)) else it }
+        .cornerRadius(8.dp)
+        .clickable(action())
     Box(
-        modifier = GlanceModifier
-            .size(size)
-            .background(ColorProvider(ARROW_BACKGROUND))
-            .cornerRadius(8.dp)
-            .clickable(action()),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
         Text(

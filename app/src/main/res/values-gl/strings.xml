@@ -2,9 +2,6 @@
 <resources>
     <string name="app_name">MeteoSix Weather</string>
 
-    <string name="weather_cities">Cidades</string>
-    <string name="weather_settings">Axustes</string>
-    <string name="weather_updated">Actualizado ás %1$s</string>
     <string name="weather_refresh">Actualizar</string>
     <string name="weather_demo">Modo demostración</string>
     <string name="weather_next_hours">Próximas horas</string>
@@ -15,23 +12,25 @@
     <string name="weather_precipitation">Chuvia</string>
     <string name="weather_tomorrow">+1d</string>
     <string name="weather_source">Datos: MeteoGalicia (MeteoSix)</string>
-    <string name="weather_loading">Cargando a previsión…</string>
     <string name="weather_error">Non se puido cargar a previsión</string>
     <string name="weather_empty">Non hai datos para esta localización</string>
     <string name="weather_retry">Reintentar</string>
 
-    <string name="cities_title">Cidades</string>
-    <string name="cities_no_key">Modo demostración: configura a clave API en Axustes para buscar.</string>
-    <string name="cities_search_hint">Buscar localidade</string>
+    <string name="cities_title">Localizacións</string>
+    <string name="cities_no_key">Modo demostración: configura a clave API en Axustes para buscar localizacións.</string>
+    <string name="cities_search_hint">Buscar localización</string>
     <string name="cities_search">Buscar</string>
     <string name="cities_searching">Buscando…</string>
     <string name="cities_results">Resultados</string>
-    <string name="cities_saved">Cidades gardadas</string>
-    <string name="cities_empty">Non hai cidades gardadas. Úsase A Coruña por defecto.</string>
+    <string name="cities_saved">Localizacións gardadas</string>
+    <string name="cities_empty">Non hai localizacións gardadas. Úsase A Coruña por defecto.</string>
     <string name="cities_add">Engadir</string>
     <string name="cities_use">Usar</string>
     <string name="cities_delete">Borrar</string>
     <string name="cities_active">Activa</string>
+    <string name="cities_manage">Xestionar localizacións</string>
+    <string name="nav_locations">Localizacións</string>
+    <string name="nav_menu">Abrir menú</string>
 
     <string name="settings_title">Axustes</string>
     <string name="settings_api_key">Clave API</string>

@@ -45,7 +45,43 @@ class WeatherViewModel(
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
 
     init {
-        refresh()
+        loadInitial()
+    }
+
+    /**
+     * Al abrir la app (también desde el widget) se muestran los datos
+     * cacheados. Solo se consulta la API si todavía no hay caché para la
+     * ubicación activa; el refresco manual y el programado cargan todo.
+     */
+    private fun loadInitial() {
+        viewModelScope.launch {
+            val settings = container.settings.settings.first()
+            val location = if (settings.followLocation) {
+                container.location.lastKnownInGalicia()
+            } else {
+                null
+            }
+            val targets = buildTargets(settings, location)
+            val active = activeTarget(settings, location, targets)
+            val loaded = LinkedHashMap<String, WeatherData>()
+            for (target in targets.values) {
+                container.weather.cached(
+                    target.latitude,
+                    target.longitude,
+                    settings.forecastDays,
+                )?.let { loaded[target.key] = it }
+            }
+
+            val demo = settings.demoMode || settings.apiKey.isNullOrBlank()
+            if (!demo && active != null && loaded.containsKey(active.key)) {
+                cityData.clear()
+                cityData.putAll(loaded)
+                lastSettings = settings
+                display(active, settings)
+            } else {
+                loadAll(showLoading = true)
+            }
+        }
     }
 
     fun refresh() {
@@ -106,7 +142,7 @@ class WeatherViewModel(
         if (data == null) {
             lastSettings = updated
             _state.value = WeatherUiState.Error(
-                "Sin datos para esta ciudad. Pulsa Actualizar para cargarla.",
+                "Sin datos para esta ubicación. Pulsa Actualizar para cargarla.",
             )
             return
         }

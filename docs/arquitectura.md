@@ -37,5 +37,12 @@ fases 1–6.
 - **`Europe/Madrid`** para todo el parseo y formato; no se usa la zona del
   dispositivo.
 - **Compose + Material 3**, edge-to-edge y predictive back desde el primer día.
+- **Menú lateral** para ubicaciones y Ajustes; la barra superior solo muestra el
+  nombre de la app y el botón de menú.
+- **Abrir la app usa la caché:** solo se consulta la API si no hay datos de la
+  ubicación activa. El refresco manual y el programado siguen cargando todo.
+- **Widget:** los `RemoteViews` no admiten `HorizontalScrollView`, así que la
+  franja de horas no puede tener swipe horizontal. Se toca la franja para pasar
+  a la siguiente página.
 
 Ver `PLAN.md` para el detalle y las fases.

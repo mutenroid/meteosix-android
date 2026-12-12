@@ -75,7 +75,7 @@ class CitiesViewModel(
         val key = current.apiKey
         if (current.demoMode || key.isNullOrBlank()) {
             notice.value = Notice(
-                "Configura la clave API en Ajustes para buscar localidades.",
+                "Configura la clave API en Ajustes para buscar ubicaciones.",
                 isError = true,
             )
             return
@@ -89,7 +89,7 @@ class CitiesViewModel(
             try {
                 results.value = container.client.findPlaces(query.value, key)
                 if (results.value.isEmpty()) {
-                    notice.value = Notice("No se encontraron localidades.")
+                    notice.value = Notice("No se encontraron ubicaciones.")
                 }
             } catch (error: MeteoSixException) {
                 notice.value = Notice(messageFor(error), isError = true)
@@ -109,14 +109,14 @@ class CitiesViewModel(
         val longitude = place.longitude
         if (latitude == null || longitude == null) {
             notice.value = Notice(
-                "La localidad no tiene coordenadas.",
+                "La ubicación no tiene coordenadas.",
                 isError = true,
             )
             return
         }
 
         val city = SavedLocation(
-            name = place.name ?: place.municipality ?: "Ciudad",
+            name = place.name ?: place.municipality ?: "Ubicación",
             municipality = place.municipality ?: "",
             latitude = latitude,
             longitude = longitude,
@@ -125,7 +125,7 @@ class CitiesViewModel(
         viewModelScope.launch {
             val index = container.settings.addCity(city)
             container.settings.setActiveCity(index)
-            notice.value = Notice("Ciudad añadida.")
+            notice.value = Notice("Ubicación añadida.")
         }
     }
 
