@@ -4,6 +4,18 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.5.1] - 2026-12-12
+
+### Añadido
+
+- Versión de la app alineada a la derecha de Ajustes en el menú lateral.
+
+### Corregido
+
+- La búsqueda de ubicaciones se lanza con la acción «Buscar» del teclado y
+  oculta el teclado al buscar.
+- Buscar «Coruña» prueba también «A Coruña» y variantes sin acentos.
+
 ## [0.5.0] - 2026-12-12
 
 ### Añadido

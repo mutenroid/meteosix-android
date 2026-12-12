@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mutenroid.meteosix.BuildConfig
 import com.mutenroid.meteosix.R
 import com.mutenroid.meteosix.data.WeatherData
 import com.mutenroid.meteosix.domain.DayForecast
@@ -253,6 +254,13 @@ private fun LocationsDrawer(
                 Icon(
                     painter = painterResource(R.drawable.ic_settings),
                     contentDescription = null,
+                )
+            },
+            badge = {
+                Text(
+                    text = "v${BuildConfig.VERSION_NAME}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
             selected = false,

@@ -44,5 +44,13 @@ class LocationTest {
         assertEquals("Vilagarcía de Arousa", normalizeMunicipality("VILAGARCÍA DE AROUSA"))
         assertEquals("Santiago de Compostela", normalizeMunicipality("SANTIAGO DE COMPOSTELA"))
         assertEquals("", normalizeMunicipality(""))
+
+        val variants = placeQueryVariants("Coruña")
+        assertEquals("Coruña", variants.first())
+        assertTrue(variants.contains("A Coruña"))
+        assertTrue(variants.contains("Coruna"))
+        assertEquals(variants.size, variants.distinct().size)
+        assertTrue(placeQueryVariants("A Coruña").contains("Coruña"))
+        assertTrue(placeQueryVariants("  ").isEmpty())
     }
 }
