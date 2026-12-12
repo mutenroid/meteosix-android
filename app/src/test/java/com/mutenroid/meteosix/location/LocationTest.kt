@@ -52,5 +52,12 @@ class LocationTest {
         assertEquals(variants.size, variants.distinct().size)
         assertTrue(placeQueryVariants("A Coruña").contains("Coruña"))
         assertTrue(placeQueryVariants("  ").isEmpty())
+
+        assertEquals("coruna", normalizeSearchText("Coruña"))
+        assertTrue(matchesLocationName(DEFAULT_LOCATION, "coruña"))
+        assertTrue(matchesLocationName(DEFAULT_LOCATION, "A Coruña"))
+        assertTrue(matchesLocationName(DEFAULT_LOCATION, "coruna"))
+        assertFalse(matchesLocationName(DEFAULT_LOCATION, "Vigo"))
+        assertFalse(matchesLocationName(DEFAULT_LOCATION, "co"))
     }
 }

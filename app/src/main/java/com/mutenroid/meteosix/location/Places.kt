@@ -54,6 +54,24 @@ fun locationKey(latitude: Double, longitude: Double): String =
 
 private val ARTICLES = listOf("A", "O", "As", "Os", "El", "La", "Los", "Las")
 
+private fun stripAccents(text: String): String =
+    Normalizer.normalize(text, Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "")
+
+fun normalizeSearchText(text: String): String =
+    stripAccents(text).lowercase(Locale.ROOT).trim()
+
+/**
+ * Comprueba si la consulta encaja con el nombre o el concello de una
+ * ubicación. Se usa para poder ofrecer A Coruña aunque la API no responda.
+ */
+fun matchesLocationName(location: SavedLocation, query: String): Boolean {
+    val text = normalizeSearchText(query)
+    if (text.length < 3) return false
+    val haystack = normalizeSearchText("${location.name} ${location.municipality}")
+    return haystack.contains(text)
+}
+
 /**
  * Variantes para la búsqueda de MeteoSix. La API busca por nombre de la
  * entidad de población, así que «Coruña» puede no coincidir con
@@ -74,8 +92,7 @@ fun placeQueryVariants(query: String): List<String> {
         ARTICLES.take(4).forEach { variants += "$it $text" }
     }
 
-    val withoutAccents = Normalizer.normalize(text, Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "")
+    val withoutAccents = stripAccents(text)
     if (withoutAccents != text) {
         variants += withoutAccents
     }
