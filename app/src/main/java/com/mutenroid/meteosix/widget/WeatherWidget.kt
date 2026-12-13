@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
@@ -322,20 +323,41 @@ private fun WeatherWidgetContent(
                     )
                     Spacer(modifier = GlanceModifier.width(5.dp))
                     Text(
-                        text = if (data.demo) "${data.sky} · $demoText" else data.sky,
+                        text = data.sky,
                         style = TextStyle(
                             color = ColorProvider(FOREGROUND_SECONDARY),
                             fontSize = 12.sp,
                         ),
                     )
                 }
+                if (data.demo) {
+                    Text(
+                        text = demoText,
+                        style = TextStyle(
+                            color = ColorProvider(FOREGROUND_SECONDARY),
+                            fontSize = 8.sp,
+                        ),
+                    )
+                }
             }
 
             if (data.cityCount > 1) {
-                WidgetArrow("‹", size = 28.dp) {
+                WidgetArrow(
+                    text = "‹",
+                    size = 36.dp,
+                    background = false,
+                    fontSize = 22.sp,
+                    color = FOREGROUND,
+                ) {
                     actionRunCallback<PreviousCityAction>()
                 }
-                WidgetArrow("›", size = 28.dp) {
+                WidgetArrow(
+                    text = "›",
+                    size = 36.dp,
+                    background = false,
+                    fontSize = 22.sp,
+                    color = FOREGROUND,
+                ) {
                     actionRunCallback<NextCityAction>()
                 }
             }
@@ -381,7 +403,7 @@ private fun WeatherWidgetContent(
                 // Los widgets no admiten swipe horizontal: al tocar la franja
                 // se pasa a la siguiente página de horas.
                 .clickable(actionRunCallback<NextHourPageAction>()),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             visibleHours.forEach { hour ->
                 Column(
@@ -407,14 +429,21 @@ private fun WeatherWidgetContent(
                             fontSize = 12.sp,
                         ),
                     )
-                    if (hour.tomorrow) {
-                        Text(
-                            text = labels.tomorrow,
-                            style = TextStyle(
-                                color = ColorProvider(FOREGROUND_SECONDARY),
-                                fontSize = 7.sp,
-                            ),
-                        )
+                    // Reserva la misma altura en todas las columnas para que
+                    // las horas queden alineadas aunque solo algunas lleven +1d.
+                    Box(
+                        modifier = GlanceModifier.height(10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (hour.tomorrow) {
+                            Text(
+                                text = labels.tomorrow,
+                                style = TextStyle(
+                                    color = ColorProvider(FOREGROUND_SECONDARY),
+                                    fontSize = 7.sp,
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -450,6 +479,8 @@ private fun WidgetArrow(
     text: String,
     size: Dp = 24.dp,
     background: Boolean = true,
+    fontSize: TextUnit = 18.sp,
+    color: Color = FOREGROUND_SECONDARY,
     action: () -> androidx.glance.action.Action,
 ) {
     val modifier = GlanceModifier
@@ -464,8 +495,8 @@ private fun WidgetArrow(
         Text(
             text = text,
             style = TextStyle(
-                color = ColorProvider(FOREGROUND_SECONDARY),
-                fontSize = 18.sp,
+                color = ColorProvider(color),
+                fontSize = fontSize,
             ),
         )
     }
