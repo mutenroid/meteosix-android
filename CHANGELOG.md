@@ -4,6 +4,16 @@ Todos los cambios relevantes de **MeteoSix Weather**. El formato sigue la idea
 de [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y el proyecto
 usa versionado semántico.
 
+## [0.5.3] - 2026-12-13
+
+### Corregido
+
+- Las horas del widget quedan alineadas aunque solo algunas lleven `+1d`.
+- Las flechas de ciudad del widget ya no tienen fondo, son más grandes y más
+  fáciles de pulsar.
+- La etiqueta `Demo` se muestra debajo de la temperatura para no romper la
+  línea del estado del cielo.
+
 ## [0.5.2] - 2026-12-12
 
 ### Corregido
